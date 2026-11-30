@@ -30,6 +30,8 @@ type Business = {
   director: string | null;
   release_year: number | null;
   image_url: string | null;
+  logo_url: string | null;
+  cover_image_url: string | null;
   categoryName: string;
   averageRating: number;
   reviewCount: number;
@@ -286,7 +288,7 @@ export default function Home() {
             supabase
               .from("businesses")
               .select(
-                "id, name, slug, category_id, description, location, website, author, director, release_year, image_url"
+                "id, name, slug, category_id, description, location, website, author, director, release_year, image_url, logo_url, cover_image_url"
               )
               .order("created_at", { ascending: false }),
 
@@ -832,15 +834,30 @@ export default function Home() {
                     </>
                   ) : (
                     <>
-                      <div className="flex items-start justify-between">
-                        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-green-50 text-3xl">
-                          {getCategoryIcon(item.categoryName)}
-                        </div>
-                        <span className="rounded-full bg-green-50 px-3 py-1 text-xs font-bold text-green-800">
+                      <div className="relative mb-2 h-36 overflow-hidden rounded-xl bg-gradient-to-br from-green-50 to-gray-100">
+                        {item.cover_image_url && (
+                          <img
+                            src={item.cover_image_url}
+                            alt={`${item.name} cover`}
+                            className="absolute inset-0 h-full w-full object-cover"
+                          />
+                        )}
+                        <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-green-800 shadow-sm">
                           {categoryLabel(item.categoryName)}
                         </span>
+                        <div className="absolute bottom-3 left-3 flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border-2 border-white bg-white text-3xl shadow-md">
+                          {item.logo_url ? (
+                            <img
+                              src={item.logo_url}
+                              alt={`${item.name} logo`}
+                              className="h-full w-full object-contain"
+                            />
+                          ) : (
+                            getCategoryIcon(item.categoryName)
+                          )}
+                        </div>
                       </div>
-                      <h3 className="mt-5 text-lg font-extrabold text-gray-900 group-hover:text-green-700">
+                      <h3 className="mt-0 text-lg font-extrabold text-gray-900 group-hover:text-green-700">
                         {item.name}
                       </h3>
                       <p className="mt-1 text-sm text-gray-400">

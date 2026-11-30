@@ -73,6 +73,8 @@ type Business = {
   duration: string | null;
   production_company: string | null;
   image_url: string | null;
+  logo_url: string | null;
+  cover_image_url: string | null;
   is_multi_branch: boolean;
 };
 
@@ -256,6 +258,11 @@ export default function AdminPage() {
   const [catalogImageFile, setCatalogImageFile] = useState<File | null>(null);
   const [catalogImagePreview, setCatalogImagePreview] = useState("");
 
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoPreview, setLogoPreview] = useState("");
+  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [coverImagePreview, setCoverImagePreview] = useState("");
+
   const selectedCategory = categories.find(
     (category) => String(category.id) === categoryId
   );
@@ -428,7 +435,7 @@ export default function AdminPage() {
   async function loadBusinesses() {
     const { data, error } = await supabase
       .from("businesses")
-      .select("id, name, slug, category_id, description, location, google_maps_url, latitude, longitude, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, is_multi_branch")
+      .select("id, name, slug, category_id, description, location, google_maps_url, latitude, longitude, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, logo_url, cover_image_url, is_multi_branch")
       .order("created_at", { ascending: false });
 
     if (error) throw error;
@@ -801,6 +808,48 @@ export default function AdminPage() {
     setCatalogImagePreview(URL.createObjectURL(file));
   }
 
+  function handleLogoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please select a JPG, PNG, or WEBP logo.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Logo size must be 2 MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+
+    setError("");
+    setLogoFile(file);
+    setLogoPreview(URL.createObjectURL(file));
+  }
+
+  function handleCoverImageChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please select a JPG, PNG, or WEBP cover image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Cover image size must be 2 MB or smaller.");
+      e.target.value = "";
+      return;
+    }
+
+    setError("");
+    setCoverImageFile(file);
+    setCoverImagePreview(URL.createObjectURL(file));
+  }
+
   function resetLocationForm() {
     setLocationName("");
     setLocationProvince("");
@@ -863,6 +912,11 @@ export default function AdminPage() {
     setCatalogImageFile(null);
     setCatalogImagePreview("");
 
+    setLogoFile(null);
+    setLogoPreview("");
+    setCoverImageFile(null);
+    setCoverImagePreview("");
+
     setEditingId(null);
   }
 
@@ -903,6 +957,11 @@ export default function AdminPage() {
     setProductionCompany(company.production_company ?? "");
     setCatalogImageFile(null);
     setCatalogImagePreview(company.image_url ?? "");
+
+    setLogoFile(null);
+    setLogoPreview(company.logo_url ?? "");
+    setCoverImageFile(null);
+    setCoverImagePreview(company.cover_image_url ?? "");
 
     setMainTab("admin");
     setActiveTab("companies");
@@ -1121,6 +1180,62 @@ export default function AdminPage() {
         imageUrl = publicUrlData.publicUrl;
       }
 
+      let logoUrl = !isCatalogCategory && logoPreview.startsWith("http")
+        ? logoPreview
+        : null;
+
+      let coverImageUrl = !isCatalogCategory && coverImagePreview.startsWith("http")
+        ? coverImagePreview
+        : null;
+
+      if (!isCatalogCategory && logoFile) {
+        const extension =
+          logoFile.type === "image/jpeg" ? "jpg" :
+          logoFile.type === "image/png" ? "png" : "webp";
+
+        const imagePath =
+          `business-logos/${createSlug(companyName)}-${Date.now()}.${extension}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("catalog-images")
+          .upload(imagePath, logoFile, {
+            upsert: false,
+            contentType: logoFile.type,
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabase.storage
+          .from("catalog-images")
+          .getPublicUrl(imagePath);
+
+        logoUrl = publicUrlData.publicUrl;
+      }
+
+      if (!isCatalogCategory && coverImageFile) {
+        const extension =
+          coverImageFile.type === "image/jpeg" ? "jpg" :
+          coverImageFile.type === "image/png" ? "png" : "webp";
+
+        const imagePath =
+          `business-covers/${createSlug(companyName)}-${Date.now()}.${extension}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("catalog-images")
+          .upload(imagePath, coverImageFile, {
+            upsert: false,
+            contentType: coverImageFile.type,
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabase.storage
+          .from("catalog-images")
+          .getPublicUrl(imagePath);
+
+        coverImageUrl = publicUrlData.publicUrl;
+      }
+
       const validateSocialUrl = (
         value: string,
         platform: "Facebook" | "Instagram" | "TikTok" | "YouTube"
@@ -1193,6 +1308,8 @@ export default function AdminPage() {
           ? productionCompany.trim() || null : null,
 
         image_url: isCatalogCategory ? imageUrl : null,
+        logo_url: isCatalogCategory ? null : logoUrl,
+        cover_image_url: isCatalogCategory ? null : coverImageUrl,
       };
 
       let savedBusinessId = editingId;
@@ -3257,6 +3374,80 @@ export default function AdminPage() {
 
   {!isCatalogCategory && (
     <>
+      <div className="sm:col-span-2 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-gray-700">
+            Business Logo
+          </label>
+          <input
+            key={logoPreview || "business-logo"}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleLogoChange}
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            JPG, PNG or WEBP. Maximum file size: 2 MB.
+          </p>
+
+          {logoPreview && (
+            <div className="mt-3">
+              <img
+                src={logoPreview}
+                alt="Business logo preview"
+                className="h-32 w-32 rounded-xl border bg-white object-contain p-2"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setLogoFile(null);
+                  setLogoPreview("");
+                }}
+                className="mt-2 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Remove Logo
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <label className="mb-2 block text-sm font-semibold text-gray-700">
+            Cover Picture
+          </label>
+          <input
+            key={coverImagePreview || "business-cover"}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleCoverImageChange}
+            className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            JPG, PNG or WEBP. Maximum file size: 2 MB.
+          </p>
+
+          {coverImagePreview && (
+            <div className="mt-3">
+              <img
+                src={coverImagePreview}
+                alt="Business cover preview"
+                className="h-32 w-full rounded-xl border object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setCoverImageFile(null);
+                  setCoverImagePreview("");
+                }}
+                className="mt-2 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Remove Cover
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
       <div>
         <label className="mb-2 block text-sm font-semibold text-gray-700">
           Location

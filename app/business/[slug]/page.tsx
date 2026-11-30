@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { Suspense, useEffect, useState, useRef } from "react";
@@ -37,6 +37,8 @@ type Business = {
   duration: string | null;
   production_company: string | null;
   image_url: string | null;
+  logo_url: string | null;
+  cover_image_url: string | null;
   categoryName: string;
 };
 
@@ -299,6 +301,22 @@ function BusinessProfileContent() {
   const [replies, setReplies] = useState<Reply[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; alt: string } | null>(null);
+  const [lightboxZoom, setLightboxZoom] = useState(1);
+
+  useEffect(() => {
+    if (!lightboxImage) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setLightboxImage(null);
+        setLightboxZoom(1);
+      }
+    };
+
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [lightboxImage]);
 
   const [userId, setUserId] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -680,7 +698,7 @@ setContactInfoHeight(height);
           await supabase
             .from("businesses")
             .select(
-              "id, name, slug, category_id, description, location, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, is_multi_branch, latitude, longitude, google_maps_url"
+              "id, name, slug, category_id, description, location, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, logo_url, cover_image_url, is_multi_branch, latitude, longitude, google_maps_url"
             )
             .eq("slug", slug)
             .maybeSingle();
@@ -951,10 +969,21 @@ if (loading) {
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <header className="border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-          <Link href="/" className="text-2xl font-extrabold text-green-700">
-            TrustNepal
+      <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4">
+          <Link href="/" className="flex shrink-0 items-center gap-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700 text-xl font-black text-white">
+              T
+            </div>
+
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">
+                Trust<span className="text-green-700">Nepal</span>
+              </h1>
+              <p className="text-[10px] font-semibold tracking-widest text-gray-400">
+                NEPAL'S REVIEW PLATFORM
+              </p>
+            </div>
           </Link>
 
           <Link
@@ -968,9 +997,60 @@ if (loading) {
 
       <div className="mx-auto max-w-6xl px-5 py-10">
         <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-10">
-          <span className="inline-block rounded-full bg-green-50 px-4 py-2 text-sm font-semibold text-green-700">
-            {business.categoryName}
-          </span>
+          {business.categoryName !== "Books" && business.categoryName !== "Movies" && (business.cover_image_url || business.logo_url) && (
+            <div className="relative mb-7 h-44 overflow-hidden rounded-xl bg-gradient-to-br from-green-50 to-gray-100 md:h-56">
+              {business.cover_image_url && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLightboxImage({
+                      src: business.cover_image_url!,
+                      alt: `${business.name} cover`,
+                    });
+                    setLightboxZoom(1);
+                  }}
+                  aria-label={`View ${business.name} cover image larger`}
+                  className="absolute inset-0 h-full w-full cursor-zoom-in"
+                >
+                  <img
+                    src={business.cover_image_url}
+                    alt={`${business.name} cover`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              )}
+              {business.logo_url && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLightboxImage({
+                      src: business.logo_url!,
+                      alt: `${business.name} logo`,
+                    });
+                    setLightboxZoom(1);
+                  }}
+                  aria-label={`View ${business.name} logo larger`}
+                  className="absolute bottom-4 left-4 flex h-20 w-20 cursor-zoom-in items-center justify-center overflow-hidden rounded-xl border-2 border-white bg-white p-1 shadow-lg md:h-24 md:w-24"
+                >
+                  <img
+                    src={business.logo_url}
+                    alt={`${business.name} logo`}
+                    className="h-full w-full object-contain"
+                  />
+                </button>
+              )}
+              <span className="absolute bottom-4 right-4 rounded-full bg-white/95 px-4 py-2 text-sm font-bold text-green-800 shadow-md">
+                {business.categoryName}
+              </span>
+            </div>
+          )}
+          {(business.categoryName === "Books" ||
+            business.categoryName === "Movies" ||
+            (!business.cover_image_url && !business.logo_url)) && (
+            <span className="inline-block rounded-full bg-green-50 px-4 py-2 text-sm font-semibold text-green-700">
+              {business.categoryName}
+            </span>
+          )}
 
           <h1 className="mt-5 text-3xl font-extrabold text-gray-900 md:text-4xl">
             {business.name}
@@ -1773,6 +1853,75 @@ if (loading) {
           >
             <ArrowLeft size={15} className="inline mr-1" /> Explore more businesses on TrustNepal
           </Link>
+      {lightboxImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lightboxImage.alt}
+          onClick={() => {
+            setLightboxImage(null);
+            setLightboxZoom(1);
+          }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3"
+        >
+          <div
+            className="absolute right-4 top-4 z-10 flex items-center gap-2"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxZoom((zoom) => Math.max(1, zoom - 0.5))}
+              disabled={lightboxZoom <= 1}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg disabled:opacity-40"
+              aria-label="Zoom out"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              onClick={() => setLightboxZoom((zoom) => Math.min(3, zoom + 0.5))}
+              disabled={lightboxZoom >= 3}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg disabled:opacity-40"
+              aria-label="Zoom in"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => setLightboxZoom(1)}
+              className="rounded-full bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-lg"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setLightboxImage(null);
+                setLightboxZoom(1);
+              }}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg"
+              aria-label="Close image"
+            >
+              ×
+            </button>
+          </div>
+
+          <div
+            className="absolute inset-0 overflow-auto px-3 pb-6 pt-20"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <img
+              src={lightboxImage.src}
+              alt={lightboxImage.alt}
+              className="mx-auto object-contain"
+              style={{
+                width: `${80 * lightboxZoom}vw`,
+                height: `${75 * lightboxZoom}vh`,
+              }}
+            />
+          </div>
+        </div>
+      )}
         </div>
       </div>
     </main>
