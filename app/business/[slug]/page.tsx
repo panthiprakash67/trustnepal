@@ -1683,9 +1683,7 @@ if (loading) {
                           <p className="font-bold text-gray-900">
                             {review.full_name || "TrustNepal Member"}
                           </p>
-                          <p className="mt-1 text-sm text-gray-500">
-                            {review.title || "Customer Review"}
-                          </p>
+
                         </div>
                       </div>
 
@@ -1719,6 +1717,10 @@ if (loading) {
   </span>
 </div>
                     </div>
+
+                    <h3 className="mt-5 text-lg font-extrabold leading-snug text-gray-900 sm:text-xl">
+                      {review.title || "Customer Review"}
+                    </h3>
 
                     {review.review_text && (
                       <p className="mt-4 whitespace-pre-wrap break-words leading-7 text-gray-600">

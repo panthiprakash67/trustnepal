@@ -255,6 +255,8 @@ export default function Home() {
       review_text: string | null;
       created_at: string;
       user_id: string;
+      full_name: string | null;
+      avatar_url: string | null;
     }[]
   >([]);
   const [databaseCategories, setDatabaseCategories] = useState<
@@ -342,7 +344,42 @@ export default function Home() {
           categoryMap.set(category.id, category.name);
         });
 
-        setRecentReviews(reviewResult.data ?? []);
+        const reviewUserIds = [
+          ...new Set(
+            (reviewResult.data ?? [])
+              .map((review) => review.user_id)
+              .filter(Boolean)
+          ),
+        ];
+
+        const profileMap = new Map<
+          string,
+          { full_name: string | null; avatar_url: string | null }
+        >();
+
+        if (reviewUserIds.length > 0) {
+          const profileResult = await supabase
+            .from("public_profiles")
+            .select("user_id, full_name, avatar_url")
+            .in("user_id", reviewUserIds);
+
+          if (!profileResult.error) {
+            (profileResult.data ?? []).forEach((profile) => {
+              profileMap.set(profile.user_id, {
+                full_name: profile.full_name,
+                avatar_url: profile.avatar_url,
+              });
+            });
+          }
+        }
+
+        setRecentReviews(
+          (reviewResult.data ?? []).map((review) => ({
+            ...review,
+            full_name: profileMap.get(review.user_id)?.full_name ?? null,
+            avatar_url: profileMap.get(review.user_id)?.avatar_url ?? null,
+          }))
+        );
 
         const reviewStats = new Map<
           number,
@@ -723,22 +760,22 @@ export default function Home() {
       </section>
 
       {/* CATEGORIES + RECENT REVIEWS */}
-      <section id="categories" className="bg-[#f3faf5] pt-16 pb-14 md:pt-28 md:pb-20">
-        <div className="mx-auto grid max-w-7xl gap-6 px-5 lg:grid-cols-2 lg:items-stretch lg:gap-8">
+      <section id="categories" className="bg-[#f3faf5] pt-10 pb-10 sm:pt-12 sm:pb-12 md:pt-28 md:pb-20">
+        <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:gap-6 sm:px-5 lg:grid-cols-2 lg:items-stretch lg:gap-8">
 
           {/* EXPLORE CATEGORIES */}
-          <div className="rounded-3xl border border-green-100 bg-white p-5 shadow-sm md:p-6">
+          <div className="rounded-3xl border border-green-100 bg-white p-4 shadow-sm sm:p-5 md:p-6">
             <div className="mb-6">
               <p className="text-sm font-bold uppercase tracking-widest text-green-700">
                 {t.explore}
               </p>
-              <h2 className="mt-2 text-3xl font-black tracking-tight md:text-4xl">
+              <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl md:text-4xl">
                 {t.allCategories}
               </h2>
               <p className="mt-2 text-sm text-gray-500">{t.categoryDescription}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
               {allCategories.map((item) => (
                 <button
                   key={item.name}
@@ -747,7 +784,7 @@ export default function Home() {
                     setSearch("");
                     scrollToBusinesses();
                   }}
-                  className={`group rounded-xl border p-3 text-center transition hover:-translate-y-0.5 hover:border-green-300 hover:bg-green-50 hover:shadow-sm ${
+                  className={`group rounded-xl border p-2 text-center transition hover:-translate-y-0.5 hover:border-green-300 hover:bg-green-50 hover:shadow-sm sm:p-3 ${
                     activeCategory === item.name
                       ? "border-green-500 bg-green-50"
                       : "border-gray-100 bg-white"
@@ -779,12 +816,12 @@ export default function Home() {
           </div>
 
           {/* RECENT REVIEWS */}
-          <div className="rounded-3xl border border-green-100 bg-white p-5 shadow-sm md:p-6">
+          <div className="rounded-3xl border border-green-100 bg-white p-4 shadow-sm sm:p-5 md:p-6">
             <div className="mb-6">
               <p className="text-sm font-bold uppercase tracking-widest text-green-700">
                 {ne ? "समुदायका अनुभवहरू" : "Community Experiences"}
               </p>
-              <h2 className="mt-2 text-3xl font-black tracking-tight md:text-4xl">
+              <h2 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl md:text-4xl">
                 {ne ? "हालैका समीक्षाहरू" : "Recent Reviews"}
               </h2>
               <p className="mt-2 text-sm text-gray-500">
@@ -794,7 +831,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="h-[420px] overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-gray-50/80 p-3 shadow-inner">
+            <div className="h-[360px] overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-gray-50/80 p-2 shadow-inner sm:h-[420px] sm:p-3">
               {businessLoading ? (
                 <div className="flex h-full items-center justify-center text-sm text-gray-500">
                   {t.loading}
@@ -816,37 +853,52 @@ export default function Home() {
                       <Link
                         key={review.id}
                         href={`/business/${encodeURIComponent(reviewedBusiness.slug)}`}
-                        className="block rounded-xl border border-gray-100 bg-white p-4 transition hover:border-green-200 hover:shadow-sm"
+                        className="block rounded-xl border border-gray-100 bg-white p-4 transition hover:border-green-200 hover:shadow-sm sm:p-5"
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-extrabold text-gray-900">
-                              {reviewedBusiness.name}
-                            </p>
-                            <p className="mt-1 text-xs text-gray-500">
-                              {new Date(review.created_at).toLocaleDateString(
-                                ne ? "ne-NP" : "en-US",
-                                { year: "numeric", month: "short", day: "numeric" }
-                              )}
-                            </p>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex min-w-0 items-center gap-3">
+                            {review.avatar_url ? (
+                              <img
+                                src={review.avatar_url}
+                                alt={review.full_name || "Reviewer"}
+                                className="h-11 w-11 shrink-0 rounded-full border border-gray-200 object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-100 text-lg font-bold text-green-700">
+                                {review.full_name?.trim()?.charAt(0).toUpperCase() || "T"}
+                              </div>
+                            )}
+
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-bold text-gray-900">
+                                {review.full_name || "TrustNepal Member"}
+                              </p>
+                              <p className="mt-1 text-xs text-gray-500">
+                                {new Date(review.created_at).toLocaleDateString(
+                                  ne ? "ne-NP" : "en-US",
+                                  { year: "numeric", month: "short", day: "numeric" }
+                                )}
+                              </p>
+                            </div>
                           </div>
+
                           <div className="shrink-0">
                             <StarRating rating={review.rating} />
                           </div>
                         </div>
 
-                        <h3 className="mt-3 text-sm font-bold text-gray-800">
+                        <h3 className="mt-4 text-lg font-extrabold leading-snug text-gray-900">
                           {review.title || (ne ? "ग्राहक समीक्षा" : "Customer Review")}
                         </h3>
 
                         {review.review_text && (
-                          <p className="mt-1 overflow-hidden text-sm leading-6 text-gray-600 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]">
+                          <p className="mt-2 overflow-hidden text-sm leading-6 text-gray-600 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]">
                             {review.review_text}
                           </p>
                         )}
 
-                        <p className="mt-3 text-xs font-bold text-green-700">
-                          {ne ? "प्रोफाइल हेर्नुहोस्" : "View Business"} →
+                        <p className="mt-3 border-t border-gray-100 pt-3 text-xs font-semibold text-green-700">
+                          {ne ? "व्यवसाय:" : "Reviewed business:"} {reviewedBusiness.name}
                         </p>
                       </Link>
                     );
