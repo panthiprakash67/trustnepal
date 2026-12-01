@@ -86,7 +86,7 @@ const translations = {
     popular: "Popular searches:",
     stats: ["Built for Nepal", "Honest Reviews", "Our Community", "Better Decisions"],
     explore: "Explore TrustNepal",
-    allCategories: "Explore All Categories",
+    allCategories: "Explore Categories",
     categoryDescription: "Everything you want to know, all in one place.",
     discover: "Discover & Compare",
     exploreBusinesses: "Explore Businesses",
@@ -149,7 +149,7 @@ const translations = {
     popular: "लोकप्रिय खोजी:",
     stats: ["नेपालका लागि निर्मित", "वास्तविक समीक्षा", "हाम्रो समुदाय", "सही निर्णय"],
     explore: "TrustNepal अन्वेषण गर्नुहोस्",
-    allCategories: "सबै श्रेणीहरू",
+    allCategories: "श्रेणीहरू हेर्नुहोस्",
     categoryDescription: "तपाईंलाई चाहिने सबै जानकारी एकै ठाउँमा।",
     discover: "खोज्नुहोस् र तुलना गर्नुहोस्",
     exploreBusinesses: "व्यवसायहरू हेर्नुहोस्",
@@ -246,6 +246,17 @@ export default function Home() {
   const [visibleCount, setVisibleCount] = useState(15);
 
   const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [recentReviews, setRecentReviews] = useState<
+    {
+      id: string | number;
+      business_id: number;
+      rating: number;
+      title: string | null;
+      review_text: string | null;
+      created_at: string;
+      user_id: string;
+    }[]
+  >([]);
   const [databaseCategories, setDatabaseCategories] = useState<
     { name: string; icon: string }[]
   >(categories.slice(1));
@@ -296,8 +307,9 @@ export default function Home() {
 
             supabase
               .from("reviews")
-              .select("business_id, rating")
-              .eq("status", "approved"),
+              .select("id, business_id, user_id, rating, title, review_text, created_at")
+              .eq("status", "approved")
+              .order("created_at", { ascending: false }),
           ]);
 
         if (businessResult.error) throw businessResult.error;
@@ -329,6 +341,8 @@ export default function Home() {
         (categoryResult.data ?? []).forEach((category) => {
           categoryMap.set(category.id, category.name);
         });
+
+        setRecentReviews(reviewResult.data ?? []);
 
         const reviewStats = new Map<
           number,
@@ -430,6 +444,27 @@ export default function Home() {
       return matchesCategory && matchesSearch;
     });
   }, [businesses, search, activeCategory]);
+
+  const filteredRecentReviews = useMemo(() => {
+    const businessById = new Map<number, Business>();
+
+    businesses.forEach((business) => {
+      businessById.set(business.id, business);
+    });
+
+    return recentReviews
+      .filter((review) => {
+        const reviewedBusiness = businessById.get(review.business_id);
+
+        if (!reviewedBusiness) return false;
+
+        return (
+          activeCategory === "All" ||
+          reviewedBusiness.categoryName === activeCategory
+        );
+      })
+      .slice(0, 12);
+  }, [recentReviews, businesses, activeCategory]);
 
   useEffect(() => {
     setVisibleCount(15);
@@ -606,8 +641,8 @@ export default function Home() {
         <div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-green-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-emerald-200/40 blur-3xl" />
 
-        <div className="relative mx-auto max-w-7xl px-5 py-20 text-center md:py-28">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-green-200 bg-white px-4 py-2 text-xs font-bold text-green-800 shadow-sm">
+        <div className="relative mx-auto max-w-7xl px-5 py-10 text-center md:py-14">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-green-200 bg-white px-4 py-2 text-xs font-bold text-green-800 shadow-sm">
             {String.fromCodePoint(0x1F1F3, 0x1F1F5)} {t.madeForNepal}
           </div>
 
@@ -616,11 +651,11 @@ export default function Home() {
             <span className="text-green-700">{t.heroSecond}</span>
           </h2>
 
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-gray-600 md:text-lg">
+          <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-gray-600 md:text-lg">
             {t.heroDescription}
           </p>
 
-          <div id="hero-search" className="mx-auto mt-10 flex max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-xl shadow-green-900/10 sm:flex-row sm:items-center">
+          <div id="hero-search" className="mx-auto mt-6 flex max-w-2xl flex-col gap-2 rounded-2xl bg-white p-2 shadow-xl shadow-green-900/10 sm:flex-row sm:items-center">
             <div className="flex flex-1 items-center gap-3 px-4">
               <span className="text-xl">{String.fromCodePoint(0x1F50D)}</span>
               <input
@@ -648,7 +683,7 @@ export default function Home() {
             </button>
           </div>
 
-          <p className="mt-5 text-sm text-gray-500">
+          <p className="mt-3 text-sm text-gray-500">
             {t.popular}{" "}
             {["Hotels", "Movies", "Products", "Restaurants"].map(
               (item, index) => (
@@ -671,8 +706,8 @@ export default function Home() {
       </section>
 
       {/* STATS */}
-      <section className="border-b border-gray-100 bg-white">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-8 px-5 py-9 text-center md:grid-cols-4">
+      <section className="border-b border-green-100 bg-[#f0f8f2]">
+        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-4 px-5 py-5 text-center md:grid-cols-4">
           {[
             [String.fromCodePoint(0x1F1F3, 0x1F1F5), t.stats[0]],
             [String.fromCodePoint(0x1F31F), t.stats[1]],
@@ -680,49 +715,147 @@ export default function Home() {
             [String.fromCodePoint(0x1F4A1), t.stats[3]],
           ].map(([icon, title]) => (
             <div key={title}>
-              <div className="text-2xl">{icon}</div>
-              <p className="mt-2 text-sm font-bold text-gray-700">{title}</p>
+              <div className="text-xl">{icon}</div>
+              <p className="mt-1 text-sm font-bold text-gray-700">{title}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* CATEGORIES */}
-      <section id="categories" className="mx-auto max-w-7xl px-5 py-20">
-        <div className="mb-10 text-center">
-          <p className="text-sm font-bold uppercase tracking-widest text-green-700">
-            {t.explore}
-          </p>
-          <h2 className="mt-3 text-3xl font-black tracking-tight md:text-4xl">
-            {t.allCategories}
-          </h2>
-          <p className="mt-3 text-gray-500">{t.categoryDescription}</p>
-        </div>
+      {/* CATEGORIES + RECENT REVIEWS */}
+      <section id="categories" className="bg-[#f3faf5] pt-16 pb-14 md:pt-28 md:pb-20">
+        <div className="mx-auto grid max-w-7xl gap-6 px-5 lg:grid-cols-2 lg:items-stretch lg:gap-8">
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-8">
-          {allCategories
-            .filter((item) => item.name !== "All")
-            .map((item) => (
-              <button
-                key={item.name}
-                onClick={() => {
-                  setActiveCategory(item.name);
-                  scrollToBusinesses();
-                }}
-                className={`group rounded-2xl border p-5 text-center transition hover:-translate-y-1 hover:border-green-300 hover:bg-green-50 hover:shadow-md ${
-                  activeCategory === item.name
-                    ? "border-green-500 bg-green-50"
-                    : "border-gray-100 bg-white"
-                }`}
-              >
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-green-50 text-3xl transition group-hover:bg-green-100">
-                  {item.icon}
+          {/* EXPLORE CATEGORIES */}
+          <div className="rounded-3xl border border-green-100 bg-white p-5 shadow-sm md:p-6">
+            <div className="mb-6">
+              <p className="text-sm font-bold uppercase tracking-widest text-green-700">
+                {t.explore}
+              </p>
+              <h2 className="mt-2 text-3xl font-black tracking-tight md:text-4xl">
+                {t.allCategories}
+              </h2>
+              <p className="mt-2 text-sm text-gray-500">{t.categoryDescription}</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {allCategories.map((item) => (
+                <button
+                  key={item.name}
+                  onClick={() => {
+                    setActiveCategory(item.name);
+                    setSearch("");
+                    scrollToBusinesses();
+                  }}
+                  className={`group rounded-xl border p-3 text-center transition hover:-translate-y-0.5 hover:border-green-300 hover:bg-green-50 hover:shadow-sm ${
+                    activeCategory === item.name
+                      ? "border-green-500 bg-green-50"
+                      : "border-gray-100 bg-white"
+                  }`}
+                >
+                  <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-2xl transition group-hover:bg-green-100">
+                    {item.name === "All" ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="h-6 w-6 text-green-700"
+                        fill="currentColor"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                      </svg>
+                    ) : (
+                      item.icon
+                    )}
+                  </div>
+                  <p className="mt-2 text-xs font-bold leading-5 text-gray-800">
+                    {categoryLabel(item.name)}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* RECENT REVIEWS */}
+          <div className="rounded-3xl border border-green-100 bg-white p-5 shadow-sm md:p-6">
+            <div className="mb-6">
+              <p className="text-sm font-bold uppercase tracking-widest text-green-700">
+                {ne ? "समुदायका अनुभवहरू" : "Community Experiences"}
+              </p>
+              <h2 className="mt-2 text-3xl font-black tracking-tight md:text-4xl">
+                {ne ? "हालैका समीक्षाहरू" : "Recent Reviews"}
+              </h2>
+              <p className="mt-2 text-sm text-gray-500">
+                {ne
+                  ? "व्यवसायहरूका वास्तविक अनुभव र मूल्याङ्कन।"
+                  : "Real experiences and ratings from people."}
+              </p>
+            </div>
+
+            <div className="h-[420px] overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-gray-50/80 p-3 shadow-inner">
+              {businessLoading ? (
+                <div className="flex h-full items-center justify-center text-sm text-gray-500">
+                  {t.loading}
                 </div>
-                <p className="mt-3 text-sm font-bold text-gray-800">
-                  {categoryLabel(item.name)}
-                </p>
-              </button>
-            ))}
+              ) : filteredRecentReviews.length === 0 ? (
+                <div className="flex h-full items-center justify-center text-center text-sm text-gray-500">
+                  {t.noReviews}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredRecentReviews.map((review) => {
+                    const reviewedBusiness = businesses.find(
+                      (business) => business.id === review.business_id
+                    );
+
+                    if (!reviewedBusiness) return null;
+
+                    return (
+                      <Link
+                        key={review.id}
+                        href={`/business/${encodeURIComponent(reviewedBusiness.slug)}`}
+                        className="block rounded-xl border border-gray-100 bg-white p-4 transition hover:border-green-200 hover:shadow-sm"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-extrabold text-gray-900">
+                              {reviewedBusiness.name}
+                            </p>
+                            <p className="mt-1 text-xs text-gray-500">
+                              {new Date(review.created_at).toLocaleDateString(
+                                ne ? "ne-NP" : "en-US",
+                                { year: "numeric", month: "short", day: "numeric" }
+                              )}
+                            </p>
+                          </div>
+                          <div className="shrink-0">
+                            <StarRating rating={review.rating} />
+                          </div>
+                        </div>
+
+                        <h3 className="mt-3 text-sm font-bold text-gray-800">
+                          {review.title || (ne ? "ग्राहक समीक्षा" : "Customer Review")}
+                        </h3>
+
+                        {review.review_text && (
+                          <p className="mt-1 overflow-hidden text-sm leading-6 text-gray-600 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]">
+                            {review.review_text}
+                          </p>
+                        )}
+
+                        <p className="mt-3 text-xs font-bold text-green-700">
+                          {ne ? "प्रोफाइल हेर्नुहोस्" : "View Business"} →
+                        </p>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
         </div>
       </section>
 
@@ -740,15 +873,7 @@ export default function Home() {
               <p className="mt-2 text-gray-500">{t.businessDescription}</p>
             </div>
 
-            <button
-              onClick={() => {
-                setActiveCategory("All");
-                setSearch("");
-              }}
-              className="w-fit rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-bold text-gray-700 hover:border-green-500 hover:text-green-700"
-            >
-              {t.clearFilters}
-            </button>
+
           </div>
 
 
