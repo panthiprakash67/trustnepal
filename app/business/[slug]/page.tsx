@@ -4,7 +4,7 @@
 import { Suspense, useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { MessageSquare, ArrowLeft, MapPin, Reply, ArrowUpRight, UserRound, ChevronDown, ChevronUp } from "lucide-react";
+import { MessageSquare, ArrowLeft, MapPin, Reply, ArrowUpRight, UserRound, ChevronDown, ChevronUp, MoreVertical, BadgeCheck, Flag, X } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 
 type Business = {
@@ -39,6 +39,7 @@ type Business = {
   image_url: string | null;
   logo_url: string | null;
   cover_image_url: string | null;
+  is_verified: boolean;
   categoryName: string;
 };
 
@@ -304,6 +305,14 @@ function BusinessProfileContent() {
   const [lightboxImage, setLightboxImage] = useState<{ src: string; alt: string } | null>(null);
   const [lightboxZoom, setLightboxZoom] = useState(1);
 
+  const [isBusinessMenuOpen, setIsBusinessMenuOpen] = useState(false);
+  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("fake_or_misleading");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportMessage, setReportMessage] = useState("");
+  const [reportError, setReportError] = useState("");
+
   useEffect(() => {
     if (!lightboxImage) return;
 
@@ -331,6 +340,51 @@ function BusinessProfileContent() {
   const [submitting, setSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [submitError, setSubmitError] = useState("");
+
+  async function handleBusinessReportSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!business || !userId) {
+      setReportError("Please login before submitting a report.");
+      return;
+    }
+
+    if (reportDetails.trim().length > 2000) {
+      setReportError("Additional details must be 2000 characters or fewer.");
+      return;
+    }
+
+    setReportSubmitting(true);
+    setReportError("");
+    setReportMessage("");
+
+    try {
+      const { error: reportInsertError } = await (supabase as any)
+        .from("business_reports")
+        .insert({
+          business_id: business.id,
+          user_id: userId,
+          reason: reportReason,
+          details: reportDetails.trim() || null,
+          status: "pending",
+        });
+
+      if (reportInsertError) throw reportInsertError;
+
+      setReportMessage("Thank you. Your report has been submitted for admin review.");
+      setReportDetails("");
+      setReportReason("fake_or_misleading");
+    } catch (err) {
+      console.error("Business report submission failed:", err);
+      setReportError(
+        err instanceof Error
+          ? err.message
+          : "Unable to submit your report. Please try again."
+      );
+    } finally {
+      setReportSubmitting(false);
+    }
+  }
 
   const reviewDraftKey = `trustnepal_review_draft:${slug}`;
   const autoSubmitStarted = useRef(false);
@@ -698,7 +752,7 @@ setContactInfoHeight(height);
           await supabase
             .from("businesses")
             .select(
-              "id, name, slug, category_id, description, location, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, logo_url, cover_image_url, is_multi_branch, latitude, longitude, google_maps_url"
+              "id, name, slug, category_id, description, location, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, logo_url, cover_image_url, is_verified, is_multi_branch, latitude, longitude, google_maps_url"
             )
             .eq("slug", slug)
             .maybeSingle();
@@ -986,17 +1040,64 @@ if (loading) {
             </div>
           </Link>
 
-          <Link
-            href="/"
-            className="text-sm font-semibold text-gray-600 hover:text-green-700"
-          >
-            <ArrowLeft size={15} className="inline mr-1" />
-          </Link>
+          <div className="flex items-center gap-2">
+
+
+            <Link
+              href="/"
+              aria-label="Back to homepage"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 hover:text-green-700"
+            >
+              <ArrowLeft size={18} />
+            </Link>
+          </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-6xl px-5 py-10">
-        <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-10">
+        <section className="relative rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-10">
+          <div className="absolute right-4 top-4 z-40">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsBusinessMenuOpen((open) => !open)}
+                aria-label="Business options"
+                aria-expanded={isBusinessMenuOpen}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 shadow-md hover:bg-gray-50"
+              >
+                <MoreVertical size={21} />
+              </button>
+
+              {isBusinessMenuOpen && (
+                <div className="absolute right-0 top-12 z-[60] w-60 overflow-hidden rounded-xl border border-gray-200 bg-white py-2 shadow-xl">
+                  {!business.is_verified && (
+                    <Link
+                      href="/auth?mode=business"
+                      onClick={() => setIsBusinessMenuOpen(false)}
+                      className="flex items-center gap-3 px-4 py-3 text-sm font-semibold text-gray-800 hover:bg-green-50"
+                    >
+                      <BadgeCheck size={18} className="text-green-700" />
+                      Claim Your Business
+                    </Link>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsBusinessMenuOpen(false);
+                      setReportMessage("");
+                      setReportError("");
+                      setIsReportModalOpen(true);
+                    }}
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-gray-800 hover:bg-red-50"
+                  >
+                    <Flag size={18} className="text-red-600" />
+                    Report This Business
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
           {business.categoryName !== "Books" && business.categoryName !== "Movies" && (business.cover_image_url || business.logo_url) && (
             <div className="relative mb-7 h-44 overflow-hidden rounded-xl bg-gradient-to-br from-green-50 to-gray-100 md:h-56">
               {business.cover_image_url && (
@@ -1052,9 +1153,21 @@ if (loading) {
             </span>
           )}
 
-          <h1 className="mt-5 text-3xl font-extrabold text-gray-900 md:text-4xl">
-            {business.name}
-          </h1>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-extrabold text-gray-900 md:text-4xl">
+              {business.name}
+            </h1>
+
+            {business.is_verified && (
+              <span
+                title="Verified Business"
+                aria-label="Verified Business"
+                className="inline-flex items-center justify-center text-green-600"
+              >
+                <BadgeCheck size={23} />
+              </span>
+            )}
+          </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
             <div className="flex items-center gap-2">
               <span className="text-sm font-medium text-gray-600">
@@ -1855,6 +1968,137 @@ if (loading) {
           >
             <ArrowLeft size={15} className="inline mr-1" /> Explore more businesses on TrustNepal
           </Link>
+      {isReportModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Report this business"
+          onClick={() => setIsReportModalOpen(false)}
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-4"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl"
+          >
+            <div className="mb-5 flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  Report This Business
+                </h2>
+                <p className="mt-1 text-sm text-gray-600">
+                  Help us keep TrustNepal accurate and trustworthy.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsReportModalOpen(false)}
+                aria-label="Close report form"
+                className="rounded-full p-2 text-gray-500 hover:bg-gray-100"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            {reportMessage ? (
+              <div className="rounded-xl bg-green-50 p-4 text-sm font-medium text-green-800">
+                {reportMessage}
+                <button
+                  type="button"
+                  onClick={() => setIsReportModalOpen(false)}
+                  className="mt-4 block rounded-lg bg-green-700 px-4 py-2 font-semibold text-white hover:bg-green-800"
+                >
+                  Close
+                </button>
+              </div>
+            ) : !userId ? (
+              <div className="rounded-xl bg-gray-50 p-4 text-sm text-gray-700">
+                Please login to report this business.
+                <Link
+                  href="/auth"
+                  className="ml-2 font-semibold text-green-700 hover:underline"
+                >
+                  Login to Continue
+                </Link>
+              </div>
+            ) : (
+              <form onSubmit={handleBusinessReportSubmit} className="space-y-4">
+                <div>
+                  <label
+                    htmlFor="business-report-reason"
+                    className="mb-2 block text-sm font-semibold text-gray-800"
+                  >
+                    Reason for Report
+                  </label>
+
+                  <select
+                    id="business-report-reason"
+                    value={reportReason}
+                    onChange={(event) => setReportReason(event.target.value)}
+                    required
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm text-gray-900 outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                  >
+                    <option value="fake_or_misleading">Fake or misleading business</option>
+                    <option value="incorrect_information">Incorrect business information</option>
+                    <option value="permanently_closed">Business permanently closed</option>
+                    <option value="fraud_or_scam">Fraud or scam</option>
+                    <option value="inappropriate_content">Inappropriate content</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="business-report-details"
+                    className="mb-2 block text-sm font-semibold text-gray-800"
+                  >
+                    Additional Details (Optional)
+                  </label>
+
+                  <textarea
+                    id="business-report-details"
+                    value={reportDetails}
+                    onChange={(event) => setReportDetails(event.target.value)}
+                    maxLength={2000}
+                    rows={4}
+                    placeholder="Please explain the issue..."
+                    className="w-full resize-y rounded-lg border border-gray-300 bg-white px-3 py-3 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                  />
+
+                  <p className="mt-1 text-right text-xs text-gray-500">
+                    {reportDetails.length}/2000
+                  </p>
+                </div>
+
+                {reportError && (
+                  <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                    {reportError}
+                  </p>
+                )}
+
+                <div className="flex justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsReportModalOpen(false)}
+                    className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={reportSubmitting}
+                    className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {reportSubmitting ? "Submitting..." : "Submit Report"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
       {lightboxImage && (
         <div
           role="dialog"

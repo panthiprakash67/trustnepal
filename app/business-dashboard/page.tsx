@@ -183,6 +183,13 @@ export default function BusinessDashboardPage() {
               {userEmail}
             </span>
 
+            <Link
+              href="/profile"
+              className="rounded-lg border border-green-200 px-4 py-2 text-sm font-semibold text-green-700 hover:bg-green-50"
+            >
+              Personal Dashboard
+            </Link>
+
             <button
               onClick={logout}
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100"

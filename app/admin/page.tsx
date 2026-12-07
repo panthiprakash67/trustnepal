@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { supabase } from "../../lib/supabase";
+import BusinessRequestsPanel from "./business-requests-panel";
+
 
 function extractGoogleMapsCoordinates(url: string): { latitude: number; longitude: number } | null {
   const patterns = [
@@ -2079,6 +2081,18 @@ export default function AdminPage() {
                 </button>
               )}
 
+                {["super_admin", "admin"].includes(userRole) && (
+                  <button
+                    onClick={() => setActiveTab("businessAccounts")}
+                    className={`rounded-lg px-4 py-3 text-sm font-semibold ${
+                      activeTab === "businessAccounts"
+                        ? "bg-green-700 text-white"
+                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    }`}
+                  >
+                    Business Management
+                  </button>
+                )}
               {userRole === "super_admin" && (
                 <>
                   <button
@@ -2092,16 +2106,6 @@ export default function AdminPage() {
                     Admin Management
                   </button>
 
-                  <button
-                    onClick={() => setActiveTab("businessAccounts")}
-                    className={`rounded-lg px-4 py-3 text-sm font-semibold ${
-                      activeTab === "businessAccounts"
-                        ? "bg-green-700 text-white"
-                        : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                    }`}
-                  >
-                    Business Management
-                  </button>
 
                   <button
                     onClick={() => setActiveTab("categories")}
@@ -3858,162 +3862,35 @@ export default function AdminPage() {
           </section>
         )}
 
-        {/* Business Account Management */}
-        {mainTab === "admin" && activeTab === "businessAccounts" && userRole === "super_admin" && (
-          <section className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-bold text-gray-900">
-              Create Business Account Invitation
-            </h2>
-
-            <p className="mt-2 text-sm text-gray-600">
-              Create a secure invitation link for a business representative.
-              The invitation expires after 7 days.
-            </p>
-
-            <form onSubmit={createBusinessInvitation} className="mt-6 max-w-2xl space-y-5">
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-black">
-                  Select Business
-                </label>
-                <select
-                  value={inviteBusinessId}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setInviteBusinessId(value);
-                    setInvitationUrl("");
-                    void loadInvitationBranches(Number(value));
-                  }}
-                  required
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-black"
-                >
-                  <option value="">Choose a business</option>
-                  {businesses.map((business) => (
-                    <option key={business.id} value={business.id}>
-                      {business.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-black">
-                  Official Email Address
-                </label>
-                <input
-                  type="email"
-                  value={inviteEmail}
-                  onChange={(event) => setInviteEmail(event.target.value)}
-                  placeholder="company@example.com"
-                  required
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-black"
-                />
-              </div>
-
-              <div>
-                <label className="mb-2 block text-sm font-semibold text-black">
-                  Business Role
-                </label>
-                <select
-                  value={inviteRole}
-                  onChange={(event) => {
-                    const value = event.target.value as
-                      | "owner"
-                      | "branch_manager"
-                      | "review_responder";
-                    setInviteRole(value);
-                    if (value === "owner") {
-                      setSelectedInvitationBranches([]);
-                    }
-                  }}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-black"
-                >
-                  <option value="owner">Business Owner</option>
-                  <option value="branch_manager">Branch Manager</option>
-                  <option value="review_responder">Review Responder</option>
-                </select>
-              </div>
-
-              {inviteRole !== "owner" && (
-                <div>
-                  <label className="mb-3 block text-sm font-semibold text-black">
-                    Assign Active Branches
-                  </label>
-
-                  {!inviteBusinessId ? (
-                    <p className="text-sm text-gray-500">
-                      Select a business first.
-                    </p>
-                  ) : invitationBranches.length === 0 ? (
-                    <p className="rounded-lg bg-yellow-50 p-3 text-sm text-yellow-800">
-                      No active branches found for this business.
-                    </p>
-                  ) : (
-                    <div className="space-y-3 rounded-lg border border-gray-200 p-4">
-                      {invitationBranches.map((branch) => (
-                        <label
-                          key={branch.id}
-                          className="flex cursor-pointer items-center gap-3 text-sm font-medium text-black"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selectedInvitationBranches.includes(branch.id)}
-                            onChange={(event) => {
-                              setSelectedInvitationBranches((current) =>
-                                event.target.checked
-                                  ? [...current, branch.id]
-                                  : current.filter((id) => id !== branch.id)
-                              );
-                            }}
-                            className="h-4 w-4 rounded border-gray-300"
-                          />
-                          <span>
-                            {branch.branch_name || branch.address || `Branch #${branch.id}`}
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={invitationLoading}
-                className="rounded-lg bg-green-700 px-6 py-3 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-50"
-              >
-                {invitationLoading ? "Creating Invitation..." : "Create Invitation"}
-              </button>
-            </form>
-
-            {invitationUrl && (
-              <div className="mt-6 rounded-lg border border-green-200 bg-green-50 p-4">
-                <p className="mb-2 text-sm font-semibold text-green-800">
-                  Invitation Link Created
-                </p>
-                <input
-                  type="text"
-                  readOnly
-                  value={invitationUrl}
-                  className="w-full rounded-lg border border-green-200 bg-white px-3 py-2 text-sm text-black"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    void navigator.clipboard.writeText(invitationUrl)
-                      .then(() => setMessage("Invitation link copied successfully."))
-                      .catch(() => setError("Unable to copy link. Please copy it manually."));
-                  }}
-                  className="mt-3 rounded-lg bg-green-700 px-5 py-2 text-sm font-semibold text-white hover:bg-green-800"
-                >
-                  Copy Invitation Link
-                </button>
-                <p className="mt-2 text-xs text-gray-600">
-                  Email sending is not enabled yet. Share this link securely with the invited person.
-                </p>
-              </div>
-            )}
-          </section>
-        )}
+        {/* Business Requests Panel */}
+        {mainTab === "admin" &&
+          activeTab === "businessAccounts" &&
+          ["super_admin", "admin"].includes(userRole) && (
+            <BusinessRequestsPanel
+              isSuperAdmin={userRole === "super_admin"}
+              businesses={businesses}
+              inviteBusinessId={inviteBusinessId}
+              setInviteBusinessId={setInviteBusinessId}
+              inviteEmail={inviteEmail}
+              setInviteEmail={setInviteEmail}
+              inviteRole={inviteRole}
+              setInviteRole={setInviteRole}
+              invitationBranches={invitationBranches}
+              selectedInvitationBranches={selectedInvitationBranches}
+              setSelectedInvitationBranches={setSelectedInvitationBranches}
+              invitationLoading={invitationLoading}
+              invitationUrl={invitationUrl}
+              loadInvitationBranches={loadInvitationBranches}
+              createBusinessInvitation={createBusinessInvitation}
+              invitationMessage={message}
+              invitationError={error}
+              copyInvitationLink={() => {
+                void navigator.clipboard.writeText(invitationUrl)
+                  .then(() => setMessage("Invitation link copied successfully."))
+                  .catch(() => setError("Unable to copy link. Please copy it manually."));
+              }}
+            />
+          )}
         {/* Category Management */}
         {mainTab === "admin" && activeTab === "categories" && userRole === "super_admin" && (
           <section className="mt-6 grid items-start gap-6 lg:grid-cols-5">

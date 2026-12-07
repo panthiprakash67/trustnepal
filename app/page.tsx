@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { BadgeCheck } from "lucide-react";
 import { supabase } from "../lib/supabase";
 import { useLanguage } from "./components/language-provider";
 import LanguageSwitcher from "./components/language-switcher";
@@ -32,6 +33,7 @@ type Business = {
   image_url: string | null;
   logo_url: string | null;
   cover_image_url: string | null;
+  is_verified: boolean;
   categoryName: string;
   averageRating: number;
   reviewCount: number;
@@ -266,8 +268,40 @@ export default function Home() {
   const [businessError, setBusinessError] = useState("");
 
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userDisplayName, setUserDisplayName] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [hasBusinessAccess, setHasBusinessAccess] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [logoutLoading, setLogoutLoading] = useState(false);
+  const accountDropdownRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    function handleOutsideClick(event: PointerEvent) {
+      const dropdown = accountDropdownRef.current;
+
+      if (
+        dropdown?.open &&
+        event.target instanceof Node &&
+        !dropdown.contains(event.target)
+      ) {
+        dropdown.open = false;
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape" && accountDropdownRef.current?.open) {
+        accountDropdownRef.current.open = false;
+      }
+    }
+
+    document.addEventListener("pointerdown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   useEffect(() => {
     const updateStickySearch = () => {
@@ -301,7 +335,7 @@ export default function Home() {
             supabase
               .from("businesses")
               .select(
-                "id, name, slug, category_id, description, location, website, author, director, release_year, image_url, logo_url, cover_image_url"
+                "id, name, slug, category_id, description, location, website, author, director, release_year, image_url, logo_url, cover_image_url, is_verified"
               )
               .order("created_at", { ascending: false }),
 
@@ -432,6 +466,7 @@ export default function Home() {
 
       if (!error) {
         setUserEmail(data.session?.user.email ?? null);
+        setUserId(data.session?.user.id ?? null);
       }
 
       setAuthLoading(false);
@@ -443,11 +478,77 @@ export default function Home() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setUserEmail(session?.user.email ?? null);
+      setUserId(session?.user.id ?? null);
       setAuthLoading(false);
     });
 
     return () => subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadUserDisplayName() {
+      if (!userId) {
+        setUserDisplayName(null);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("first_name, last_name, full_name")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      if (!active) return;
+
+      if (error || !data) {
+        setUserDisplayName(null);
+        return;
+      }
+
+      const fullName = data.full_name?.trim();
+      const firstName = data.first_name?.trim() ?? "";
+      const lastName = data.last_name?.trim() ?? "";
+      const combinedName = [firstName, lastName].filter(Boolean).join(" ");
+
+      setUserDisplayName(fullName || combinedName || null);
+    }
+
+    loadUserDisplayName();
+
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function checkBusinessAccess() {
+      if (!userId) {
+        setHasBusinessAccess(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("business_memberships")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("is_active", true)
+        .limit(1);
+
+      if (active) {
+        setHasBusinessAccess(!error && (data?.length ?? 0) > 0);
+      }
+    }
+
+    checkBusinessAccess();
+
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   async function handleLogout() {
     setLogoutLoading(true);
@@ -459,6 +560,8 @@ export default function Home() {
         alert(error.message);
       } else {
         setUserEmail(null);
+        setUserId(null);
+        setHasBusinessAccess(false);
       }
     } finally {
       setLogoutLoading(false);
@@ -610,19 +713,51 @@ export default function Home() {
             {authLoading ? (
               <span className="text-sm text-gray-400">{t.loading}</span>
             ) : userEmail ? (
-              <>
-                <span className="hidden max-w-44 truncate text-sm font-semibold text-gray-700 lg:block">
-                  {userEmail}
-                </span>
+              <details ref={accountDropdownRef} className="group relative">
+                <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full border border-green-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-green-50">
+                  <span className="hidden max-w-36 truncate sm:block">
+                    {userDisplayName || userEmail}
+                  </span>
+                  <span className="sm:hidden">My Account</span>
+                  <span className="text-xs text-green-700">▼</span>
+                </summary>
 
-                <button
-                  onClick={handleLogout}
-                  disabled={logoutLoading}
-                  className="rounded-full border border-red-200 px-4 py-2 text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
-                >
-                  {logoutLoading ? t.pleaseWait : t.logout}
-                </button>
-              </>
+                <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-gray-200 bg-white p-2 shadow-xl">
+                  <Link
+                    href="/profile"
+                    className="block rounded-lg px-4 py-3 text-sm font-semibold text-gray-800 hover:bg-green-50 hover:text-green-700"
+                  >
+                    My Details
+                  </Link>
+
+                  {hasBusinessAccess && (
+                    <Link
+                      href="/business-dashboard"
+                      className="block rounded-lg px-4 py-3 text-sm font-semibold text-gray-800 hover:bg-green-50 hover:text-green-700"
+                    >
+                      Business Dashboard
+                    </Link>
+                  )}
+
+                  <Link
+                    href="/auth?mode=business"
+                    className="block rounded-lg px-4 py-3 text-sm font-semibold text-gray-800 hover:bg-green-50 hover:text-green-700"
+                  >
+                    Register / Claim Business
+                  </Link>
+
+                  <div className="my-1 border-t border-gray-100" />
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={logoutLoading}
+                    className="block w-full rounded-lg px-4 py-3 text-left text-sm font-bold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    {logoutLoading ? t.pleaseWait : t.logout}
+                  </button>
+                </div>
+              </details>
             ) : (
               <>
                 <Link
@@ -897,9 +1032,22 @@ export default function Home() {
                           </p>
                         )}
 
-                        <p className="mt-3 border-t border-gray-100 pt-3 text-xs font-semibold text-green-700">
-                          {ne ? "व्यवसाय:" : "Reviewed business:"} {reviewedBusiness.name}
-                        </p>
+                        <div className="mt-3 flex items-center gap-3 border-t border-gray-100 pt-3">
+  <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-gray-200 bg-green-50 text-xl">
+    {reviewedBusiness.logo_url ? (
+      <img
+        src={reviewedBusiness.logo_url}
+        alt={`${reviewedBusiness.name} logo`}
+        className="h-full w-full object-contain"
+      />
+    ) : (
+      getCategoryIcon(reviewedBusiness.categoryName)
+    )}
+  </div>
+  <p className="min-w-0 truncate text-sm font-semibold text-gray-800">
+    {reviewedBusiness.name}
+  </p>
+</div>
                       </Link>
                     );
                   })}
@@ -986,9 +1134,16 @@ export default function Home() {
                           {categoryLabel(item.categoryName)}
                         </span>
                       </div>
-                      <h3 className="mt-3 text-lg font-extrabold text-gray-900 group-hover:text-green-700">
-                        {item.name}
-                      </h3>
+                      <div className="mt-3 flex items-center gap-2">
+                        <h3 className="text-lg font-extrabold text-gray-900 group-hover:text-green-700">
+                          {item.name}
+                        </h3>
+                        {item.is_verified && (
+                          <span title="Verified Business" aria-label="Verified Business" className="shrink-0 text-green-600">
+                            <BadgeCheck size={19} />
+                          </span>
+                        )}
+                      </div>
                       {item.categoryName === "Books" && item.author && (
                         <p className="mt-2 text-sm text-gray-500">
                           Author: {item.author}
@@ -1034,9 +1189,16 @@ export default function Home() {
                           )}
                         </div>
                       </div>
-                      <h3 className="mt-0 text-lg font-extrabold text-gray-900 group-hover:text-green-700">
-                        {item.name}
-                      </h3>
+                      <div className="mt-0 flex items-center gap-2">
+                        <h3 className="text-lg font-extrabold text-gray-900 group-hover:text-green-700">
+                          {item.name}
+                        </h3>
+                        {item.is_verified && (
+                          <span title="Verified Business" aria-label="Verified Business" className="shrink-0 text-green-600">
+                            <BadgeCheck size={19} />
+                          </span>
+                        )}
+                      </div>
                       <p className="mt-1 text-sm text-gray-400">
                         {String.fromCodePoint(0x1F4CD)} {item.location || (ne ? "स्थान उपलब्ध छैन" : t.locationMissing)}
                       </p>

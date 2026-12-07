@@ -13,6 +13,7 @@ import {
 import type { CountryCode } from "libphonenumber-js";
 import { supabase } from "../../lib/supabase";
 import { useLanguage } from "../components/language-provider";
+import BusinessRegisterForm from "./business-register-form";
 
 type Gender = "Male" | "Female" | "Prefer not to say" | "";
 type PhoneDetails = {
@@ -72,7 +73,7 @@ export default function AuthPage() {
   const { language } = useLanguage();
   const ne = language === "ne";
 
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "business">("login");
   const [termsAccepted, setTermsAccepted] = useState(false);
 
   const [firstName, setFirstName] = useState("");
@@ -295,12 +296,18 @@ const [showPassword, setShowPassword] = useState(false);
     let active = true;
 
     async function checkSession() {
+      const requestedBusinessMode =
+        new URLSearchParams(window.location.search).get("mode") === "business";
+
+      if (requestedBusinessMode) {
+        setMode("business");
+      }
       try {
         const { data, error: sessionError } = await supabase.auth.getSession();
 
         if (sessionError) throw sessionError;
 
-        if (data.session?.user) {
+        if (data.session?.user && !requestedBusinessMode) {
           const user = data.session.user;
 
           // An existing profile means this is an existing account.
@@ -553,7 +560,7 @@ const [showPassword, setShowPassword] = useState(false);
     }
   }
 
-  function switchMode(nextMode: "login" | "signup") {
+  function switchMode(nextMode: "login" | "signup" | "business") {
     setMode(nextMode);
     setTermsAccepted(false);
     setError("");
@@ -702,11 +709,12 @@ const [showPassword, setShowPassword] = useState(false);
           </p>
         </div>
 
+{mode !== "business" && (
         <div className="mb-6 grid grid-cols-2 rounded-lg bg-gray-100 p-1">
           <button
             type="button"
             onClick={() => switchMode("login")}
-            className={`rounded-md py-2 font-medium transition ${
+            className={`rounded-md px-1 py-2 text-xs font-medium transition sm:text-sm ${
               mode === "login"
                 ? "bg-white text-blue-700 shadow"
                 : "text-gray-600"
@@ -717,7 +725,7 @@ const [showPassword, setShowPassword] = useState(false);
           <button
             type="button"
             onClick={() => switchMode("signup")}
-            className={`rounded-md py-2 font-medium transition ${
+            className={`rounded-md px-1 py-2 text-xs font-medium transition sm:text-sm ${
               mode === "signup"
                 ? "bg-white text-blue-700 shadow"
                 : "text-gray-600"
@@ -726,10 +734,13 @@ const [showPassword, setShowPassword] = useState(false);
             Register
           </button>
         </div>
+        )}
 
-        <h1 className="mb-5 text-2xl font-bold text-gray-900">
-          {mode === "login" ? "Welcome Back" : "Create Your Account"}
-        </h1>
+        {mode !== "business" && (
+          <h1 className="mb-5 text-2xl font-bold text-gray-900">
+            {mode === "login" ? "Welcome Back" : "Create Your Account"}
+          </h1>
+        )}
 
         {error && (
           <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
@@ -743,6 +754,10 @@ const [showPassword, setShowPassword] = useState(false);
           </div>
         )}
 
+        {mode === "business" ? (
+          <BusinessRegisterForm />
+        ) : (
+          <>
         <button
           type="button"
           onClick={handleGoogleLogin}
@@ -980,6 +995,9 @@ const [showPassword, setShowPassword] = useState(false);
             {mode === "login" ? "Register here" : "Login here"}
           </button>
         </p>
+
+          </>
+        )}
 
         <div className="mt-6 border-t pt-4 text-center">
           <button
