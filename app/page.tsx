@@ -896,10 +896,10 @@ export default function Home() {
 
       {/* CATEGORIES + RECENT REVIEWS */}
       <section id="categories" className="bg-[#f3faf5] pt-10 pb-10 sm:pt-12 sm:pb-12 md:pt-28 md:pb-20">
-        <div className="mx-auto grid max-w-7xl gap-4 px-4 sm:gap-6 sm:px-5 lg:grid-cols-2 lg:items-stretch lg:gap-8">
+        <div className="mx-auto grid w-full min-w-0 max-w-7xl grid-cols-1 gap-4 px-4 sm:gap-6 sm:px-5 lg:grid-cols-2 lg:items-stretch lg:gap-8">
 
           {/* EXPLORE CATEGORIES */}
-          <div className="rounded-3xl border border-green-100 bg-white p-4 shadow-sm sm:p-5 md:p-6">
+          <div className="w-full min-w-0 rounded-3xl border border-green-100 bg-white p-4 shadow-sm sm:p-5 md:p-6">
             <div className="mb-6">
               <p className="text-sm font-bold uppercase tracking-widest text-green-700">
                 {t.explore}
@@ -910,7 +910,7 @@ export default function Home() {
               <p className="mt-2 text-sm text-gray-500">{t.categoryDescription}</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+            <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
               {allCategories.map((item) => (
                 <button
                   key={item.name}
@@ -951,7 +951,7 @@ export default function Home() {
           </div>
 
           {/* RECENT REVIEWS */}
-          <div className="rounded-3xl border border-green-100 bg-white p-4 shadow-sm sm:p-5 md:p-6">
+          <div className="w-full min-w-0 rounded-3xl border border-green-100 bg-white p-4 shadow-sm sm:p-5 md:p-6">
             <div className="mb-6">
               <p className="text-sm font-bold uppercase tracking-widest text-green-700">
                 {ne ? "समुदायका अनुभवहरू" : "Community Experiences"}
@@ -966,7 +966,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="h-[360px] overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-gray-50/80 p-2 shadow-inner sm:h-[420px] sm:p-3">
+            <div className="h-[360px] min-w-0 max-w-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-gray-50/80 p-2 shadow-inner sm:h-[420px] sm:p-3">
               {businessLoading ? (
                 <div className="flex h-full items-center justify-center text-sm text-gray-500">
                   {t.loading}
@@ -988,7 +988,7 @@ export default function Home() {
                       <Link
                         key={review.id}
                         href={`/business/${encodeURIComponent(reviewedBusiness.slug)}`}
-                        className="block rounded-xl border border-gray-100 bg-white p-4 transition hover:border-green-200 hover:shadow-sm sm:p-5"
+                        className="block w-full min-w-0 break-words rounded-xl border border-gray-100 bg-white p-4 transition hover:border-green-200 hover:shadow-sm sm:p-5"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-3">
@@ -1022,12 +1022,12 @@ export default function Home() {
                           </div>
                         </div>
 
-                        <h3 className="mt-4 text-lg font-extrabold leading-snug text-gray-900">
+                        <h3 className="mt-4 break-words text-lg font-extrabold leading-snug text-gray-900">
                           {review.title || (ne ? "ग्राहक समीक्षा" : "Customer Review")}
                         </h3>
 
                         {review.review_text && (
-                          <p className="mt-2 overflow-hidden text-sm leading-6 text-gray-600 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]">
+                          <p className="mt-2 overflow-hidden break-words text-sm leading-6 text-gray-600 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]">
                             {review.review_text}
                           </p>
                         )}

@@ -306,12 +306,41 @@ function BusinessProfileContent() {
   const [lightboxZoom, setLightboxZoom] = useState(1);
 
   const [isBusinessMenuOpen, setIsBusinessMenuOpen] = useState(false);
+  const businessMenuRef = useRef<HTMLDivElement | null>(null);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [reportReason, setReportReason] = useState("fake_or_misleading");
   const [reportDetails, setReportDetails] = useState("");
   const [reportSubmitting, setReportSubmitting] = useState(false);
   const [reportMessage, setReportMessage] = useState("");
   const [reportError, setReportError] = useState("");
+
+  useEffect(() => {
+    if (!isBusinessMenuOpen) return;
+
+    const handleOutsideClick = (event: PointerEvent) => {
+      if (
+        businessMenuRef.current &&
+        event.target instanceof Node &&
+        !businessMenuRef.current.contains(event.target)
+      ) {
+        setIsBusinessMenuOpen(false);
+      }
+    };
+
+    const handleMenuEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsBusinessMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleOutsideClick);
+    window.addEventListener("keydown", handleMenuEscape);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleOutsideClick);
+      window.removeEventListener("keydown", handleMenuEscape);
+    };
+  }, [isBusinessMenuOpen]);
 
   useEffect(() => {
     if (!lightboxImage) return;
@@ -1057,7 +1086,7 @@ if (loading) {
       <div className="mx-auto max-w-6xl px-5 py-10">
         <section className="relative rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-10">
           <div className="absolute right-4 top-4 z-40">
-            <div className="relative">
+            <div ref={businessMenuRef} className="relative">
               <button
                 type="button"
                 onClick={() => setIsBusinessMenuOpen((open) => !open)}

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ArrowLeft } from "lucide-react";
 import type { ChangeEvent, FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
@@ -68,12 +68,18 @@ function getAuthRedirectUrl(): string {
   return redirectUrl.toString();
 }
 
-export default function AuthPage() {
+function AuthPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedMode = searchParams.get("mode");
   const { language } = useLanguage();
   const ne = language === "ne";
 
   const [mode, setMode] = useState<"login" | "signup" | "business">("login");
+
+  useEffect(() => {
+    setMode(requestedMode === "business" ? "business" : "login");
+  }, [requestedMode]);
   const [termsAccepted, setTermsAccepted] = useState(false);
 
   const [firstName, setFirstName] = useState("");
@@ -1010,5 +1016,18 @@ const [showPassword, setShowPassword] = useState(false);
         </div>
       </div>
     </main>
+  );
+}
+export default function AuthPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-gray-50">
+          <p className="text-sm text-gray-600">Please wait...</p>
+        </main>
+      }
+    >
+      <AuthPageContent />
+    </Suspense>
   );
 }
