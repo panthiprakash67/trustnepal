@@ -191,6 +191,8 @@ export default function AdminPage() {
 
   const [reviews, setReviews] = useState<Review[]>([]);
   const [moderationLogs, setModerationLogs] = useState<ModerationLog[]>([]);
+  const [aiApprovedReviewIds, setAiApprovedReviewIds] = useState<number[]>([]);
+  const [aiModerationLoading, setAiModerationLoading] = useState(false);
   const [reviewFilter, setReviewFilter] = useState("pending");
   const [reviewReasons, setReviewReasons] = useState<Record<number, string>>({});
   const [reviewLoading, setReviewLoading] = useState(false);
@@ -334,6 +336,7 @@ export default function AdminPage() {
       if (["super_admin", "moderator"].includes(roleData.role)) {
         await loadReviews();
         await loadModerationHistory();
+        await loadAiModerationLogs();
         if (roleData.role === "moderator") setMainTab("admin");
         setActiveTab("reviews");
       }
@@ -684,6 +687,47 @@ export default function AdminPage() {
     }
   }
 
+  async function loadAiModerationLogs() {
+    setAiModerationLoading(true);
+
+    try {
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session?.access_token) {
+        throw new Error("Unable to authenticate AI moderation log request.");
+      }
+
+      const response = await fetch("/api/admin/review-ai-logs", {
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
+
+      const result = (await response.json()) as {
+        logs?: Array<{ review_id: number; decision: string }>;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(result.error || "Unable to load AI moderation logs.");
+      }
+
+      setAiApprovedReviewIds(
+        (result.logs ?? [])
+          .filter((log) => log.decision === "auto_approved")
+          .map((log) => Number(log.review_id))
+          .filter((id) => Number.isSafeInteger(id) && id > 0)
+      );
+    } catch (loadError) {
+      console.error("AI moderation log loading failed:", loadError);
+    } finally {
+      setAiModerationLoading(false);
+    }
+  }
+
   async function moderateReview(
     reviewId: number,
     newStatus: "approved" | "hidden" | "rejected"
@@ -732,6 +776,7 @@ export default function AdminPage() {
 
       await loadReviews();
       await loadModerationHistory();
+      await loadAiModerationLogs();
     } catch (err) {
       setError(
         err instanceof Error
@@ -1936,15 +1981,25 @@ export default function AdminPage() {
     1,
     ...analyticsTrendData.map((item) => item.count)
   );
+  const aiApprovedReviewIdSet = new Set(aiApprovedReviewIds);
   const filteredReviews =
     reviewFilter === "all"
       ? reviews
-      : reviews.filter((review) => review.status === reviewFilter);
+      : reviewFilter === "ai_approved"
+        ? reviews.filter(
+            (review) =>
+              review.status === "approved" &&
+              aiApprovedReviewIdSet.has(review.id)
+          )
+        : reviews.filter((review) => review.status === reviewFilter);
 
   const reviewCounts = {
     all: reviews.length,
     pending: reviews.filter((r) => r.status === "pending").length,
     approved: reviews.filter((r) => r.status === "approved").length,
+    ai_approved: reviews.filter(
+      (r) => r.status === "approved" && aiApprovedReviewIdSet.has(r.id)
+    ).length,
     hidden: reviews.filter((r) => r.status === "hidden").length,
     rejected: reviews.filter((r) => r.status === "rejected").length,
   };
@@ -2667,22 +2722,24 @@ export default function AdminPage() {
 
                   <button
                     onClick={() => {
-                      loadReviews();
-                      loadModerationHistory();
+                      void loadReviews();
+                      void loadModerationHistory();
+                      void loadAiModerationLogs();
                     }}
-                    disabled={reviewLoading || historyLoading}
+                    disabled={reviewLoading || historyLoading || aiModerationLoading}
                     className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                   >
                     Refresh
                   </button>
                 </div>
 
-                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                   {(
                     [
                       ["all", "All Reviews"],
                       ["pending", "Pending"],
                       ["approved", "Approved"],
+                      ["ai_approved", "Approved by AI"],
                       ["hidden", "Hidden"],
                       ["rejected", "Rejected"],
                     ] as const
@@ -2712,7 +2769,9 @@ export default function AdminPage() {
                   <h3 className="text-lg font-bold text-gray-900">
                     {reviewFilter === "all"
                       ? "All Reviews"
-                      : `${reviewFilter.charAt(0).toUpperCase()}${reviewFilter.slice(1)} Reviews`}
+                      : reviewFilter === "ai_approved"
+                        ? "Approved by AI"
+                        : `${reviewFilter.charAt(0).toUpperCase()}${reviewFilter.slice(1)} Reviews`}
                   </h3>
                   <span className="text-sm text-gray-500">
                     {filteredReviews.length} found
@@ -2752,11 +2811,19 @@ export default function AdminPage() {
                           </p>
                         </div>
 
-                        <span
-                          className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-bold uppercase ${statusStyle(review.status)}`}
-                        >
-                          {review.status}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {review.status === "approved" &&
+                            aiApprovedReviewIdSet.has(review.id) && (
+                            <span className="inline-flex w-fit rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+                              Approved by AI
+                            </span>
+                          )}
+                          <span
+                            className={`inline-flex w-fit rounded-full px-3 py-1 text-xs font-bold uppercase ${statusStyle(review.status)}`}
+                          >
+                            {review.status}
+                          </span>
+                        </div>
                       </div>
 
                       <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-gray-700">

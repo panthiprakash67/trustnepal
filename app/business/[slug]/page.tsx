@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { Suspense, useEffect, useState, useRef } from "react";
@@ -896,18 +896,42 @@ setContactInfoHeight(height);
     setSubmitting(true);
 
     try {
-      const { error: insertError } = await supabase
-        .from("reviews")
-        .insert({
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session?.access_token) {
+        throw new Error("Your login session has expired. Please sign in again.");
+      }
+
+      const response = await fetch("/api/reviews/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
           business_id: business.id,
-          user_id: userId,
           rating,
           title: reviewTitle.trim(),
           review_text: reviewText.trim(),
           branch_id: business.is_multi_branch ? selectedBranchId : null,
-        });
+        }),
+      });
 
-      if (insertError) throw insertError;
+      const result = (await response.json()) as {
+        success?: boolean;
+        decision?: "auto_approved" | "held_for_review" | "moderation_unavailable";
+        moderationReason?: "profanity";
+        error?: string;
+      };
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.error || "Unable to submit your review. Please try again."
+        );
+      }
 
       localStorage.removeItem(reviewDraftKey);
 
@@ -920,7 +944,11 @@ setContactInfoHeight(height);
       setSelectedBranchId(null);
 
       setSubmitMessage(
-        "Your review has been submitted and is awaiting moderation. It will appear publicly after approval."
+        result.decision === "auto_approved"
+          ? "Your review has been published successfully."
+          : result.moderationReason === "profanity"
+            ? "Your review contains language that may not comply with TrustNepal's Review Policy. Therefore, it has been forwarded to our admin team for approval. It will be published publicly if approved."
+            : "Your review has been submitted and is awaiting review. It will appear publicly after approval."
       );
     } catch (err) {
       console.error("Review submission failed:", err);
@@ -1231,7 +1259,7 @@ if (loading) {
                   <span className="text-lg font-bold text-gray-900">{averageRating.toFixed(1)}</span>
                 </div>
               ) : (
-                <span className="text-lg font-bold text-gray-500">—</span>
+                <span className="text-lg font-bold text-gray-500">â€”</span>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -1544,7 +1572,7 @@ if (loading) {
                                 onClick={(e) => e.stopPropagation()}
                                 className="mt-2 inline-block text-xs font-semibold text-green-700 hover:underline"
                               >
-                                Get Directions on Google Maps →
+                                Get Directions on Google Maps â†’
                               </a>
                             )}
 
@@ -2150,7 +2178,7 @@ if (loading) {
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg disabled:opacity-40"
               aria-label="Zoom out"
             >
-              −
+              âˆ’
             </button>
             <button
               type="button"
@@ -2177,7 +2205,7 @@ if (loading) {
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg"
               aria-label="Close image"
             >
-              ×
+              Ã—
             </button>
           </div>
 
