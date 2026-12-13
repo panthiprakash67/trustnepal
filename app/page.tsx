@@ -988,7 +988,7 @@ export default function Home() {
                       <Link
                         key={review.id}
                         href={`/business/${encodeURIComponent(reviewedBusiness.slug)}`}
-                        className="block w-full min-w-0 break-words rounded-xl border border-gray-100 bg-white p-4 transition hover:border-green-200 hover:shadow-sm sm:p-5"
+                        className={`block w-full min-w-0 break-words rounded-xl border border-gray-100 p-4 transition hover:border-green-200 hover:shadow-sm sm:p-5 ${(filteredRecentReviews.indexOf(review) % 2 === 0) ? "bg-[#F0F8F2]" : "bg-[#F3F6FA]"}`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-3">

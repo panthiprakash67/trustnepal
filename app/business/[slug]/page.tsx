@@ -1,4 +1,4 @@
-﻿
+
 "use client";
 
 import { Suspense, useEffect, useState, useRef } from "react";
@@ -1259,7 +1259,7 @@ if (loading) {
                   <span className="text-lg font-bold text-gray-900">{averageRating.toFixed(1)}</span>
                 </div>
               ) : (
-                <span className="text-lg font-bold text-gray-500">â€”</span>
+                <span className="text-lg font-bold text-gray-500">—</span>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -1572,7 +1572,7 @@ if (loading) {
                                 onClick={(e) => e.stopPropagation()}
                                 className="mt-2 inline-block text-xs font-semibold text-green-700 hover:underline"
                               >
-                                Get Directions on Google Maps â†’
+                                Get Directions on Google Maps →
                               </a>
                             )}
 
@@ -2178,7 +2178,7 @@ if (loading) {
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg disabled:opacity-40"
               aria-label="Zoom out"
             >
-              âˆ’
+              −
             </button>
             <button
               type="button"
@@ -2205,7 +2205,7 @@ if (loading) {
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg"
               aria-label="Close image"
             >
-              Ã—
+              ×
             </button>
           </div>
 
