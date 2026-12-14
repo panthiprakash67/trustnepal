@@ -110,6 +110,8 @@ type Reply = {
   parent_reply_id: number | null;
   reply_text: string;
   created_at: string;
+  business_id: number | null;
+  business_name: string | null;
   full_name: string | null;
   avatar_url: string | null;
 };
@@ -168,7 +170,7 @@ function ReplyList({
         return (
           <article key={reply.id} className="rounded-xl bg-gray-50 p-4">
             <div className="flex items-center gap-3">
-              {reply.avatar_url ? (
+              {!reply.business_id && reply.avatar_url ? (
                 <img
                   src={reply.avatar_url}
                   alt={reply.full_name || "User"}
@@ -176,15 +178,15 @@ function ReplyList({
                 />
               ) : (
                 <div className="flex h-9 w-9 items-center justify-center rounded-full bg-green-100 font-bold text-green-700">
-                  {reply.full_name?.trim()
-                    ? reply.full_name.trim().charAt(0).toUpperCase()
+                  {(reply.business_name || reply.full_name)?.trim()
+                    ? (reply.business_name || reply.full_name)!.trim().charAt(0).toUpperCase()
                     : <UserRound size={20} className="text-gray-400" />}
                 </div>
               )}
 
               <div className="min-w-0">
                 <p className="font-semibold text-gray-900">
-                  {reply.full_name || "TrustNepal Member"}
+                  {reply.business_name || reply.full_name || "TrustNepal Member"}
                 </p>
                 <p className="text-xs text-gray-400">
                   {new Date(reply.created_at).toLocaleDateString()}
@@ -632,8 +634,9 @@ setContactInfoHeight(height);
 
     const { data, error } = await supabase
       .from("review_replies")
-      .select("id, review_id, user_id, parent_reply_id, reply_text, created_at")
+      .select("id, review_id, user_id, parent_reply_id, reply_text, created_at, business_id")
       .in("review_id", reviewIds)
+      .eq("status", "approved")
       .order("created_at", { ascending: true });
 
     if (error) throw error;
@@ -666,10 +669,84 @@ setContactInfoHeight(height);
       ])
     );
 
+    // Resolve business identity from the review records, not React business state.
+    const { data: relatedReviews, error: relatedReviewsError } = await supabase
+      .from("reviews")
+      .select("id, business_id")
+      .in("id", reviewIds);
+
+    if (relatedReviewsError) throw relatedReviewsError;
+
+    const reviewBusinessMap = new Map<number, number>(
+      (relatedReviews ?? []).map((review) => [
+        Number(review.id),
+        Number(review.business_id),
+      ])
+    );
+
+    const relatedBusinessIds = [
+      ...new Set(
+        (relatedReviews ?? [])
+          .map((review) => Number(review.business_id))
+          .filter((id) => Number.isSafeInteger(id) && id > 0)
+      ),
+    ];
+
+    const businessNameMap = new Map<number, string>();
+
+    if (relatedBusinessIds.length > 0) {
+      const { data: businessRows, error: businessRowsError } = await supabase
+        .from("businesses")
+        .select("id, name")
+        .in("id", relatedBusinessIds);
+
+      if (businessRowsError) throw businessRowsError;
+
+      for (const item of businessRows ?? []) {
+        businessNameMap.set(Number(item.id), item.name);
+      }
+    }
+
+    // Legacy replies with NULL business_id are identified through active membership.
+    const { data: businessMembers, error: businessMembersError } = await supabase
+      .from("business_memberships")
+      .select("business_id, user_id")
+      .in("business_id", relatedBusinessIds)
+      .in("user_id", replyUserIds)
+      .eq("is_active", true);
+
+    // Membership lookup is optional; it must not prevent approved replies from displaying.
+
+    const businessMemberKeys = new Set(
+      (businessMembers ?? []).map(
+        (member) => `${Number(member.business_id)}:${member.user_id}`
+      )
+    );
+
     const repliesWithProfiles: Reply[] = replyRows.map((reply) => {
       const profile = profileMap.get(reply.user_id);
+      const reviewBusinessId = reviewBusinessMap.get(Number(reply.review_id));
+      const resolvedBusinessId =
+        reviewBusinessId !== undefined ? reviewBusinessId : null;
+
+      const isBusinessReply =
+        resolvedBusinessId !== null &&
+        (
+          Number(reply.business_id) === resolvedBusinessId ||
+          (
+            reply.business_id === null &&
+            businessMemberKeys.has(
+              `${resolvedBusinessId}:${reply.user_id}`
+            )
+          )
+        );
+
       return {
         ...reply,
+        business_name:
+          isBusinessReply && resolvedBusinessId !== null
+            ? businessNameMap.get(resolvedBusinessId) ?? null
+            : null,
         full_name: profile?.full_name ?? null,
         avatar_url: profile?.avatar_url ?? null,
       };
@@ -1008,23 +1085,50 @@ setContactInfoHeight(height);
     setSubmittingReply(true);
 
     try {
-      const { error: insertError } = await supabase
-        .from("review_replies")
-        .insert({
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+
+      if (sessionError || !session?.access_token) {
+        throw new Error("Your login session has expired. Please sign in again.");
+      }
+
+      const response = await fetch("/api/replies/submit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({
           review_id: reviewId,
-          user_id: userId,
           parent_reply_id: parentReplyId,
           reply_text: replyDraft.trim(),
-        });
+        }),
+      });
 
-      if (insertError) throw insertError;
+      const result = (await response.json()) as {
+        success?: boolean;
+        decision?: string;
+        error?: string;
+      };
 
-      const approvedReviewIds = reviews.map((review) => review.id);
-      await loadReplies(approvedReviewIds);
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Unable to submit your reply.");
+      }
 
       setReplyDraft("");
       setActiveReplyTarget(null);
-      setReplyMessage("Your reply has been posted successfully.");
+
+      if (result.decision === "auto_approved") {
+        const approvedReviewIds = reviews.map((review) => review.id);
+        await loadReplies(approvedReviewIds);
+        setReplyMessage("Your reply has been approved and posted successfully.");
+      } else if (result.decision === "held_for_review") {
+        setReplyMessage("Your reply has been submitted and is waiting for moderator review.");
+      } else {
+        setReplyMessage("Your reply has been submitted and is waiting for moderation.");
+      }
     } catch (err) {
       setReplyError(
         err instanceof Error
@@ -1259,7 +1363,7 @@ if (loading) {
                   <span className="text-lg font-bold text-gray-900">{averageRating.toFixed(1)}</span>
                 </div>
               ) : (
-                <span className="text-lg font-bold text-gray-500">—</span>
+                <span className="text-lg font-bold text-gray-500">{String.fromCodePoint(0x2026)}</span>
               )}
             </div>
             <div className="flex items-center gap-2">
@@ -1572,7 +1676,7 @@ if (loading) {
                                 onClick={(e) => e.stopPropagation()}
                                 className="mt-2 inline-block text-xs font-semibold text-green-700 hover:underline"
                               >
-                                Get Directions on Google Maps →
+                                Get Directions on Google Maps ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢
                               </a>
                             )}
 
@@ -2178,7 +2282,7 @@ if (loading) {
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg disabled:opacity-40"
               aria-label="Zoom out"
             >
-              −
+              ÃƒÂ¢Ã‹â€ Ã¢â‚¬â„¢
             </button>
             <button
               type="button"
@@ -2205,7 +2309,7 @@ if (loading) {
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg"
               aria-label="Close image"
             >
-              ×
+              ÃƒÆ’Ã¢â‚¬â€
             </button>
           </div>
 

@@ -8,6 +8,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { supabase } from "../../lib/supabase";
 import BusinessRequestsPanel from "./business-requests-panel";
+import BusinessRepliesPanel from "./business-replies-panel";
 
 
 function extractGoogleMapsCoordinates(url: string): { latitude: number; longitude: number } | null {
@@ -1170,7 +1171,7 @@ export default function AdminPage() {
 
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 24px Arial";
-      ctx.fillText("TRUSTNEPAL  •  SHARE YOUR EXPERIENCE", 600, height - 83);
+      ctx.fillText("TRUSTNEPAL  " + String.fromCodePoint(0x2022) + "  SHARE YOUR EXPERIENCE", 600, height - 83);
 
       const link = document.createElement("a");
       link.download = `${qrCompany.slug}-trustnepal-qr-poster.png`;
@@ -2136,6 +2137,19 @@ export default function AdminPage() {
                 </button>
               )}
 
+              {["super_admin", "moderator"].includes(userRole) && (
+                <button
+                  onClick={() => setActiveTab("businessReplies")}
+                  className={`rounded-lg px-4 py-3 text-sm font-semibold ${
+                    activeTab === "businessReplies"
+                      ? "bg-green-700 text-white"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  }`}
+                >
+                  Business Replies
+                </button>
+              )}
+
                 {["super_admin", "admin"].includes(userRole) && (
                   <button
                     onClick={() => setActiveTab("businessAccounts")}
@@ -2177,6 +2191,10 @@ export default function AdminPage() {
             </div>
           </div>
         )}
+        {mainTab === "admin" && activeTab === "businessReplies" && (
+          <BusinessRepliesPanel />
+        )}
+
         {/* Company Dashboard */}
         {mainTab === "overview" && ["super_admin", "admin"].includes(userRole) && (
           <>
@@ -2285,7 +2303,7 @@ export default function AdminPage() {
                                 }}
                                 className="mt-3 text-sm font-semibold text-green-700 hover:text-green-900"
                               >
-                                View All {count} Companies →
+                                View All {count} Companies {String.fromCodePoint(0x2192)}
                               </button>
                             )}
                           </div>
@@ -2410,7 +2428,7 @@ export default function AdminPage() {
                     <p className="mt-2 text-3xl font-extrabold text-green-900">
                       {analyticsTotalReviews > 0
                         ? `${analyticsAverageRating.toFixed(2)} / 5`
-                        : "—"}
+                        : String.fromCodePoint(0x2014)}
                     </p>
                   </div>
 
@@ -2438,11 +2456,11 @@ export default function AdminPage() {
                       Best Rated Company
                     </p>
                     <p className="mt-2 font-bold text-gray-900">
-                      {analyticsBestCompany?.business_name ?? "—"}
+                      {analyticsBestCompany?.business_name ?? String.fromCodePoint(0x2014)}
                     </p>
                     <p className="mt-1 text-sm text-green-700">
                       {analyticsBestCompany
-                        ? `${analyticsBestCompany.average_rating?.toFixed(2)} / 5 · ${analyticsBestCompany.review_count} reviews`
+                        ? `${analyticsBestCompany.average_rating?.toFixed(2)} / 5 ${String.fromCodePoint(0x00B7)} ${analyticsBestCompany.review_count} reviews`
                         : "No approved reviews"}
                     </p>
                   </div>
@@ -2452,11 +2470,11 @@ export default function AdminPage() {
                       Lowest Rated Company
                     </p>
                     <p className="mt-2 font-bold text-gray-900">
-                      {analyticsLowestCompany?.business_name ?? "—"}
+                      {analyticsLowestCompany?.business_name ?? String.fromCodePoint(0x2014)}
                     </p>
                     <p className="mt-1 text-sm text-red-700">
                       {analyticsLowestCompany
-                        ? `${analyticsLowestCompany.average_rating?.toFixed(2)} / 5 · ${analyticsLowestCompany.review_count} reviews`
+                        ? `${analyticsLowestCompany.average_rating?.toFixed(2)} / 5 ${String.fromCodePoint(0x00B7)} ${analyticsLowestCompany.review_count} reviews`
                         : "No approved reviews"}
                     </p>
                   </div>
@@ -2466,7 +2484,7 @@ export default function AdminPage() {
                       Most Reviewed Company
                     </p>
                     <p className="mt-2 font-bold text-gray-900">
-                      {analyticsMostReviewedCompany?.business_name ?? "—"}
+                      {analyticsMostReviewedCompany?.business_name ?? String.fromCodePoint(0x2014)}
                     </p>
                     <p className="mt-1 text-sm text-blue-700">
                       {analyticsMostReviewedCompany
@@ -2491,7 +2509,7 @@ export default function AdminPage() {
                       return (
                         <div key={rating} className="rounded-lg bg-gray-50 p-3">
                           <div className="flex items-center justify-between">
-                            <span className="font-bold text-gray-800">{rating}★</span>
+                            <span className="font-bold text-gray-800">{rating}{String.fromCodePoint(0x2605)}</span>
                             <span className="text-sm text-gray-600">{count}</span>
                           </div>
                           <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-200">
@@ -2519,9 +2537,9 @@ export default function AdminPage() {
                       onChange={(event) => setAnalyticsTrendPeriod(event.target.value)}
                       className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
                     >
-                      <option value="daily">Daily · Last 7 Days</option>
-                      <option value="weekly">Weekly · Last 12 Weeks</option>
-                      <option value="monthly">Monthly · Last 12 Months</option>
+                      <option value="daily">Daily {String.fromCodePoint(0x00B7)} Last 7 Days</option>
+                      <option value="weekly">Weekly {String.fromCodePoint(0x00B7)} Last 12 Weeks</option>
+                      <option value="monthly">Monthly {String.fromCodePoint(0x00B7)} Last 12 Months</option>
                     </select>
                   </div>
 
@@ -2585,10 +2603,10 @@ export default function AdminPage() {
                             >
                               <div>
                                 <p className="font-bold text-gray-900">
-                                  {expanded ? "▼" : "▶"} {company.business_name}
+                                  {expanded ? String.fromCodePoint(0x25BC) : String.fromCodePoint(0x25B6)} {company.business_name}
                                 </p>
                                 <p className="mt-1 text-xs text-gray-500">
-                                  {company.overall_review_count} overall business reviews · {company.branches.length} active branches
+                                  {company.overall_review_count} overall business reviews {String.fromCodePoint(0x00B7)} {company.branches.length} active branches
                                 </p>
                               </div>
                               <div className="flex flex-wrap items-center gap-4 text-sm">
@@ -2597,7 +2615,7 @@ export default function AdminPage() {
                                 </span>
                                 <span className="font-bold text-yellow-700">
                                   {company.average_rating !== null
-                                    ? `${company.average_rating.toFixed(2)} ★`
+                                    ? `${company.average_rating.toFixed(2)} ${String.fromCodePoint(0x2605)}`
                                     : "No rating"}
                                 </span>
                               </div>
@@ -2646,7 +2664,7 @@ export default function AdminPage() {
                                           <th className="px-3 py-3">Reviews</th>
                                           {["5.0", "4.5", "4.0", "3.5", "3.0", "2.5", "2.0", "1.5", "1.0", "0.5"].map((rating) => (
                                             <th key={rating} className="whitespace-nowrap px-2 py-3 text-center">
-                                              {rating}★
+                                              {rating}{String.fromCodePoint(0x2605)}
                                             </th>
                                           ))}
                                           <th className="px-3 py-3">Average</th>
@@ -2667,7 +2685,7 @@ export default function AdminPage() {
                                             <td className="px-3 py-3 font-bold text-gray-900">
                                               {branch.average_rating !== null
                                                 ? `${branch.average_rating.toFixed(2)} / 5`
-                                                : "—"}
+                                                : String.fromCodePoint(0x2014)}
                                             </td>
                                           </tr>
                                         ))}
@@ -2803,8 +2821,8 @@ export default function AdminPage() {
                           </h4>
 
                           <p className="mt-1 text-sm text-yellow-600">
-                            {"★".repeat(review.rating)}
-                            {"☆".repeat(5 - review.rating)}
+                            {String.fromCodePoint(0x2605).repeat(review.rating)}
+                            {String.fromCodePoint(0x2606).repeat(5 - review.rating)}
                             <span className="ml-2 text-gray-500">
                               ({review.rating}/5)
                             </span>
@@ -3732,7 +3750,7 @@ export default function AdminPage() {
                         </p>
                         <p className="mt-1 text-sm text-gray-600">
                           {categories.find((c) => c.id === company.category_id)?.name ?? "Uncategorized"}
-                          {company.location ? ` • ${company.location}` : ""}
+                          {company.location ? ` ${String.fromCodePoint(0x2022)} ${company.location}` : ""}
                         </p>
                         {company.email && (
                           <p className="mt-1 text-sm text-gray-600">Email: {company.email}</p>
