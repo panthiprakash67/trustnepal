@@ -44,22 +44,31 @@ export async function GET(request: NextRequest) {
     const visibleBranches = (branches ?? []).filter((branch) => branchIds === null || branchIds.includes(branch.id));
     const visibleIds = visibleBranches.map((branch) => branch.id);
 
-    let query = admin.from("reviews")
-      .select("id, business_id, branch_id, rating, created_at")
-      .eq("business_id", businessId).eq("status", "approved")
-      .order("created_at", { ascending: true });
-    if (branchIds !== null) {
-      query = visibleIds.length
-        ? query.in("branch_id", visibleIds)
-        : query.eq("branch_id", -1);
+    const reviews: Array<{ id: number; business_id: number; branch_id: number | null; rating: number | string; created_at: string | null }> = [];
+    const pageSize = 1000;
+    let from = 0;
+    while (true) {
+      let query = admin.from("reviews")
+        .select("id, business_id, branch_id, rating, created_at")
+        .eq("business_id", businessId).eq("status", "approved")
+        .order("created_at", { ascending: true }).order("id", { ascending: true })
+        .range(from, from + pageSize - 1);
+      if (branchIds !== null) {
+        query = visibleIds.length
+          ? query.in("branch_id", visibleIds)
+          : query.eq("branch_id", -1);
+      }
+      const { data: page, error: reviewError } = await query;
+      if (reviewError) return fail("Unable to load approved review analytics.", 500);
+      reviews.push(...(page ?? []));
+      if (!page || page.length < pageSize) break;
+      from += pageSize;
     }
-    const { data: reviews, error: reviewError } = await query;
-    if (reviewError) return fail("Unable to load approved review analytics.", 500);
 
     return NextResponse.json({
       role: membership.role,
       branches: visibleBranches,
-      reviews: (reviews ?? []).map((review) => ({ ...review, rating: Number(review.rating) })),
+      reviews: reviews.map((review) => ({ ...review, rating: Number(review.rating) })),
     });
   } catch (error) {
     console.error("Business Analytics API:", error);
