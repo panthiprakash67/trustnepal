@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
+import BranchLocationFields from "../../components/business/BranchLocationFields";
 
 type Branch = {
   id: number; branch_name: string | null; province: string | null; district: string | null;
@@ -117,21 +118,12 @@ export default function BusinessBranchManager({ businessId, role }: Props) {
       {canCreate && (
         <form onSubmit={save} className="mt-6 space-y-4 rounded-xl border border-green-100 bg-green-50/40 p-5">
           <h4 className="font-bold text-gray-900">{editingId ? "Edit Branch" : "Add New Branch"}</h4>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {([
-              ["branch_name","Branch Name *"],["province","Province"],["district","District"],["municipality","Municipality"],["address","Full Address"],["google_maps_url","Google Maps Link"],["phone","Contact Number"],["email","Email"],["latitude","Latitude"],["longitude","Longitude"],
-            ] as const).map(([key,label]) => (
-              <label key={key} className="block text-sm font-semibold text-gray-700">{label}
-                <input type={key === "email" ? "email" : key === "google_maps_url" ? "url" : "text"} required={key === "branch_name"} value={form[key]} onChange={event => {
-                  const value = event.target.value;
-                  if (key === "google_maps_url") {
-                    const coords = coordinates(value);
-                    setForm(current => ({ ...current, google_maps_url: value, ...(coords || {}) }));
-                  } else setForm(current => ({ ...current, [key]: value }));
-                }} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-normal text-gray-900" />
-              </label>
-            ))}
-          </div>
+          <BranchLocationFields values={form} onChange={(key, value) => {
+            if (key === "google_maps_url") {
+              const coords = coordinates(value);
+              setForm(current => ({ ...current, google_maps_url: value, ...(coords || {}) }));
+            } else setForm(current => ({ ...current, [key]: value }));
+          }} />
           <div className="flex flex-wrap gap-3">
             <button disabled={saving} className="rounded-lg bg-green-700 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Saving..." : editingId ? "Update Branch" : "Add Branch"}</button>
             {editingId !== null && <button type="button" onClick={() => { setEditingId(null); setForm(emptyForm); }} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>}
