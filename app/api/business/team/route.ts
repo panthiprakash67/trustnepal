@@ -45,7 +45,7 @@ async function getClients(request: NextRequest) {
 }
 
 async function verifyOwner(
-  admin: ReturnType<typeof createClient>,
+  admin: any,
   userId: string,
   businessId: number
 ) {
