@@ -9,6 +9,7 @@ import QRCode from "qrcode";
 import { supabase } from "../../lib/supabase";
 import BusinessRequestsPanel from "./business-requests-panel";
 import BusinessRepliesPanel from "./business-replies-panel";
+import BranchLocationFields from "../../components/business/BranchLocationFields";
 
 
 function extractGoogleMapsCoordinates(url: string): { latitude: number; longitude: number } | null {
@@ -3062,116 +3063,43 @@ export default function AdminPage() {
         Add and manage individual locations for this company.
       </p>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
-            Location Name *
-          </label>
-          <input
-            value={locationName}
-            onChange={(e) => setLocationName(e.target.value)}
-            placeholder="e.g. Kathmandu Main Office"
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
-            Province (Optional)
-          </label>
-          <input
-            value={locationProvince}
-            onChange={(e) => setLocationProvince(e.target.value)}
-            placeholder="Enter province"
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
-            District (Optional)
-          </label>
-          <input
-            value={locationDistrict}
-            onChange={(e) => setLocationDistrict(e.target.value)}
-            placeholder="Enter district"
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
-            Municipality (Optional)
-          </label>
-          <input
-            value={locationMunicipality}
-            onChange={(e) => setLocationMunicipality(e.target.value)}
-            placeholder="Enter municipality"
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900"
-          />
-        </div>
-
-        <div className="sm:col-span-2">
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
-            Full Address (Optional)
-          </label>
-          <input
-            value={locationAddress}
-            onChange={(e) => setLocationAddress(e.target.value)}
-            placeholder="Enter complete location address"
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900"
-          />
-        </div>
-
-        <div className="sm:col-span-2">
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
-            Google Maps Link (Optional)
-          </label>
-          <input
-            type="url"
-            value={branchGoogleMapsUrl}
-            onChange={(e) => {
-              const url = e.target.value;
-              setBranchGoogleMapsUrl(url);
-              const coordinates = extractGoogleMapsCoordinates(url);
-              if (coordinates) {
-                setBranchLatitude(coordinates.latitude);
-                setBranchLongitude(coordinates.longitude);
+      <div className="mt-5">
+        <BranchLocationFields
+          values={{
+            branch_name: locationName,
+            province: locationProvince,
+            district: locationDistrict,
+            municipality: locationMunicipality,
+            address: locationAddress,
+            google_maps_url: branchGoogleMapsUrl,
+            latitude: branchLatitude == null ? "" : String(branchLatitude),
+            longitude: branchLongitude == null ? "" : String(branchLongitude),
+            phone: locationPhone,
+            email: locationEmail,
+          }}
+          onChange={(field, value) => {
+            switch (field) {
+              case "branch_name": setLocationName(value); break;
+              case "province": setLocationProvince(value); break;
+              case "district": setLocationDistrict(value); break;
+              case "municipality": setLocationMunicipality(value); break;
+              case "address": setLocationAddress(value); break;
+              case "google_maps_url": {
+                setBranchGoogleMapsUrl(value);
+                const coordinates = extractGoogleMapsCoordinates(value);
+                if (coordinates) {
+                  setBranchLatitude(coordinates.latitude);
+                  setBranchLongitude(coordinates.longitude);
+                }
+                break;
               }
-            }}
-            placeholder="Paste Google Maps share link"
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900"
-          />
-          <p className="mt-1 text-xs text-gray-500">
-            Paste this branch's Google Maps share link.
-          </p>
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
-            Contact Number (Optional)
-          </label>
-          <input
-            type="tel"
-            value={locationPhone}
-            onChange={(e) => setLocationPhone(e.target.value)}
-            placeholder="Enter contact number"
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900"
-          />
-        </div>
-
-        <div>
-          <label className="mb-2 block text-sm font-semibold text-gray-700">
-            Email (Optional)
-          </label>
-          <input
-            type="email"
-            value={locationEmail}
-            onChange={(e) => setLocationEmail(e.target.value)}
-            placeholder="Enter location email"
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900"
-          />
-        </div>
+              case "latitude": setBranchLatitude(value === "" ? null : Number(value)); break;
+              case "longitude": setBranchLongitude(value === "" ? null : Number(value)); break;
+              case "phone": setLocationPhone(value); break;
+              case "email": setLocationEmail(value); break;
+            }
+          }}
+        />
       </div>
 
       <div className="mt-4 flex flex-wrap gap-3">
