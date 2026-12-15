@@ -75,17 +75,28 @@ export async function POST(request: NextRequest) {
       return response("Unable to verify Super Admin permissions.", 500);
     }
 
-    if (!platformRoles?.length) {
-      console.error(
-        "Business invitation denied for:",
-        authData.user.email
-      );
-      return response("Only Super Admin can create invitations.", 403);
-    }
-
     const body = await request.json();
 
     const businessId = Number(body.business_id);
+
+    const isSuperAdmin = Boolean(platformRoles?.length);
+    if (!isSuperAdmin) {
+      const { data: ownerMembership, error: ownerError } = await adminClient
+        .from("business_memberships")
+        .select("id")
+        .eq("business_id", businessId)
+        .eq("user_id", authData.user.id)
+        .eq("role", "owner")
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (ownerError) {
+        return response("Unable to verify business ownership.", 500);
+      }
+      if (!ownerMembership) {
+        return response("Only this business's active Owner or a Super Admin can create invitations.", 403);
+      }
+    }
     const email =
       typeof body.email === "string"
         ? body.email.trim().toLowerCase()
