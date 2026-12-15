@@ -546,27 +546,28 @@ setContactInfoHeight(height);
   const REVIEWS_PAGE_SIZE = 10;
 
   async function loadReviews(businessId: number) {
-    const { data: statsData, error: statsError } = await (supabase as any)
-      .rpc("get_business_review_stats", {
+    const [statsResult, reviewsResult] = await Promise.all([
+      (supabase as any).rpc("get_business_review_stats", {
         p_business_id: businessId,
-      });
+      }),
+      supabase
+        .from("reviews")
+        .select("id, user_id, rating, title, review_text, created_at, branch_id")
+        .eq("business_id", businessId)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(0, REVIEWS_PAGE_SIZE - 1),
+    ]);
 
-    if (statsError) throw statsError;
+    if (statsResult.error) throw statsResult.error;
+    if (reviewsResult.error) throw reviewsResult.error;
 
-    const stats = statsData?.[0];
+    const stats = statsResult.data?.[0];
     setTotalReviews(Number(stats?.total_reviews ?? 0));
     setAverageRating(Number(stats?.average_rating ?? 0));
 
-    const { data, error } = await supabase
-      .from("reviews")
-      .select("id, user_id, rating, title, review_text, created_at, branch_id")
-      .eq("business_id", businessId)
-      .eq("status", "approved")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .range(0, REVIEWS_PAGE_SIZE - 1);
-
-    if (error) throw error;
+    const data = reviewsResult.data;
 
     const reviewRows = data ?? [];
 
@@ -577,30 +578,32 @@ setContactInfoHeight(height);
     }
 
     const branchIds = [...new Set(reviewRows.map((review) => review.branch_id).filter((id): id is number => id !== null))];
-    const branchMap = new Map<number, { branch_name: string | null }>();
-
-    if (branchIds.length > 0) {
-      const { data: branchData, error: branchError } = await supabase
-        .from("business_branches")
-        .select("id, branch_name")
-        .in("id", branchIds);
-
-      if (branchError) throw branchError;
-      (branchData ?? []).forEach((branch) => {
-        branchMap.set(branch.id, { branch_name: branch.branch_name });
-      });
-    }
-
     const reviewUserIds = [
       ...new Set(reviewRows.map((review) => review.user_id)),
     ];
 
-    const { data: profileData, error: profileError } = await supabase
-      .from("public_profiles")
-      .select("user_id, full_name, avatar_url")
-      .in("user_id", reviewUserIds);
+    const [branchResult, profileResult] = await Promise.all([
+      branchIds.length > 0
+        ? supabase
+            .from("business_branches")
+            .select("id, branch_name")
+            .in("id", branchIds)
+        : Promise.resolve({ data: [], error: null }),
+      supabase
+        .from("public_profiles")
+        .select("user_id, full_name, avatar_url")
+        .in("user_id", reviewUserIds),
+    ]);
 
-    if (profileError) throw profileError;
+    if (branchResult.error) throw branchResult.error;
+    if (profileResult.error) throw profileResult.error;
+
+    const branchMap = new Map<number, { branch_name: string | null }>();
+    (branchResult.data ?? []).forEach((branch) => {
+      branchMap.set(branch.id, { branch_name: branch.branch_name });
+    });
+
+    const profileData = profileResult.data;
 
     const profileMap = new Map(
       (profileData ?? []).map((profile) => [
@@ -871,39 +874,42 @@ setContactInfoHeight(height);
           return;
         }
 
-        const { data: categoryData } = await supabase
-          .from("categories")
-          .select("name")
-          .eq("id", businessData.category_id)
-          .maybeSingle();
+        const [
+          categoryResult,
+          locationResult,
+          branchReviewResult,
+        ] = await Promise.all([
+          supabase
+            .from("categories")
+            .select("name")
+            .eq("id", businessData.category_id)
+            .maybeSingle(),
+          (supabase as any)
+            .from("business_branches")
+            .select("id, branch_name, province, district, municipality, address, google_maps_url, latitude, longitude, phone, email")
+            .eq("business_id", businessData.id)
+            .eq("is_active", true)
+            .order("created_at", { ascending: true }),
+          supabase
+            .from("reviews")
+            .select("branch_id, rating")
+            .eq("business_id", businessData.id)
+            .eq("status", "approved")
+            .not("branch_id", "is", null),
+        ]);
+
+        if (locationResult.error) throw locationResult.error;
+        if (branchReviewResult.error) throw branchReviewResult.error;
 
         setBusiness({
           ...businessData,
-          categoryName: categoryData?.name ?? "Other",
+          categoryName: categoryResult.data?.name ?? "Other",
         });
-
-        const { data: locationData, error: locationError } = await (supabase as any)
-          .from("business_branches")
-          .select("id, branch_name, province, district, municipality, address, google_maps_url, latitude, longitude, phone, email")
-          .eq("business_id", businessData.id)
-          .eq("is_active", true)
-          .order("created_at", { ascending: true });
-
-        if (locationError) throw locationError;
-        setBusinessLocations(locationData ?? []);
-
-        const { data: branchReviewData, error: branchReviewError } = await supabase
-          .from("reviews")
-          .select("branch_id, rating")
-          .eq("business_id", businessData.id)
-          .eq("status", "approved")
-          .not("branch_id", "is", null);
-
-        if (branchReviewError) throw branchReviewError;
+        setBusinessLocations(locationResult.data ?? []);
 
         const calculatedBranchStats: Record<number, { averageRating: number; totalReviews: number }> = {};
 
-        (branchReviewData ?? []).forEach((review) => {
+        (branchReviewResult.data ?? []).forEach((review) => {
           if (review.branch_id === null) return;
 
           if (!calculatedBranchStats[review.branch_id]) {
