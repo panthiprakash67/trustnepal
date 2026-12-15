@@ -19,7 +19,7 @@ async function context(request: NextRequest) {
   return { admin, user: data.user } as const;
 }
 
-async function access(admin: ReturnType<typeof createClient>, userId: string, businessId: number, branchId?: number) {
+async function access(admin: any, userId: string, businessId: number, branchId?: number) {
   const { data: owner, error: ownerError } = await admin.from("business_memberships")
     .select("id").eq("business_id", businessId).eq("user_id", userId)
     .eq("role", "owner").eq("is_active", true).maybeSingle();
@@ -33,10 +33,13 @@ async function access(admin: ReturnType<typeof createClient>, userId: string, bu
   if (managerError) throw new Error("Unable to verify branch manager permissions.");
   if (!manager) return { owner: false, allowed: false };
   const { data: assignment, error: assignmentError } = await admin.from("business_membership_branches")
-    .select("id, business_branches!inner(id)").eq("membership_id", manager.id)
-    .eq("branch_id", branchId).eq("business_branches.business_id", businessId).maybeSingle();
+    .select("id").eq("membership_id", manager.id).eq("branch_id", branchId).maybeSingle();
   if (assignmentError) throw new Error("Unable to verify branch assignment.");
-  return { owner: false, allowed: Boolean(assignment) };
+  if (!assignment) return { owner: false, allowed: false };
+  const { data: branch, error: branchError } = await admin.from("business_branches")
+    .select("id").eq("id", branchId).eq("business_id", businessId).maybeSingle();
+  if (branchError) throw new Error("Unable to verify branch ownership.");
+  return { owner: false, allowed: Boolean(branch) };
 }
 
 export async function GET(request: NextRequest) {
