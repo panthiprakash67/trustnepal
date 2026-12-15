@@ -17,7 +17,9 @@ export async function GET(request:NextRequest){
     const {data,error}=await admin.from("business_invitations").select("id,business_id,email,role,status,expires_at,businesses(name)").eq("token_hash",hashToken(token)).maybeSingle();
     if(error||!data)return fail("Invitation not found or already used.",404);
     if(data.status!=="pending"||new Date(data.expires_at).getTime()<Date.now())return fail("This invitation has expired or is no longer active.",410);
-    return NextResponse.json({invitation:{business_name:Array.isArray(data.businesses)?data.businesses[0]?.name:data.businesses?.name,email:data.email,role:data.role,expires_at:data.expires_at}});
+    const businessRelation = data.businesses as unknown as { name?: string } | { name?: string }[] | null;
+    const businessName = Array.isArray(businessRelation) ? businessRelation[0]?.name : businessRelation?.name;
+    return NextResponse.json({invitation:{business_name:businessName,email:data.email,role:data.role,expires_at:data.expires_at}});
   }catch(e){return fail(e instanceof Error?e.message:"Unexpected server error.",500);}
 }
 export async function POST(request:NextRequest){
@@ -29,7 +31,7 @@ export async function POST(request:NextRequest){
     if(authError||!authData.user?.email)return fail("Invalid or expired login session.",401);
     const body=await request.json();const token=typeof body.token==="string"?body.token:"";
     if(!/^[a-f0-9]{64}$/i.test(token))return fail("Invalid invitation link.",400);
-    const {data:invitation,error}=await admin.from("business_invitations").select("id,business_id,email,role,status,expires_at").eq("token_hash",hashToken(token)).maybeSingle();
+    const {data:invitation,error}=await admin.from("business_invitations").select("id,business_id,email,role,status,expires_at,invited_by").eq("token_hash",hashToken(token)).maybeSingle();
     if(error||!invitation)return fail("Invitation not found or already used.",404);
     if(invitation.status!=="pending"||new Date(invitation.expires_at).getTime()<Date.now())return fail("This invitation has expired or is no longer active.",410);
     if(authData.user.email.toLowerCase()!==invitation.email.toLowerCase())return fail("Please sign in using the email address this invitation was sent to.",403);
