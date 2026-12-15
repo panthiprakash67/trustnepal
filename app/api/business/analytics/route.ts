@@ -50,8 +50,8 @@ export async function GET(request: NextRequest) {
       .order("created_at", { ascending: true });
     if (branchIds !== null) {
       query = visibleIds.length
-        ? query.or(`branch_id.is.null,branch_id.in.(${visibleIds.join(",")})`)
-        : query.is("branch_id", null);
+        ? query.in("branch_id", visibleIds)
+        : query.eq("branch_id", -1);
     }
     const { data: reviews, error: reviewError } = await query;
     if (reviewError) return fail("Unable to load approved review analytics.", 500);
