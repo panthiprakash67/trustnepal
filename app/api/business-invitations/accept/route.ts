@@ -48,8 +48,8 @@ export async function POST(request:NextRequest){
       const {error:insertError}=await admin.from("business_membership_branches").insert(branchIds.map(branch_id=>({membership_id:membership.id,branch_id})));
       if(insertError){await admin.from("business_memberships").delete().eq("id",membership.id);return fail("Unable to assign your business branches.",500);}
     }
-    const {error:updateError}=await admin.from("business_invitations").update({status:"accepted",accepted_by:authData.user.id}).eq("id",invitation.id).eq("status","pending");
-    if(updateError){await admin.from("business_membership_branches").delete().eq("membership_id",membership.id);await admin.from("business_memberships").delete().eq("id",membership.id);return fail("Unable to complete invitation acceptance.",500);}
+    const {data:acceptedInvitation,error:updateError}=await admin.from("business_invitations").update({status:"accepted",accepted_by:authData.user.id}).eq("id",invitation.id).eq("status","pending").select("id").maybeSingle();
+    if(updateError||!acceptedInvitation){await admin.from("business_membership_branches").delete().eq("membership_id",membership.id);await admin.from("business_memberships").delete().eq("id",membership.id);return fail("This invitation was already accepted or could not be completed. Please ask the business Owner for a new invitation.",409);}
     await admin.from("business_audit_logs").insert({business_id:invitation.business_id,actor_user_id:authData.user.id,action:"business_invitation_accepted",entity_type:"business_membership",entity_id:String(membership.id),details:{invitation_id:invitation.id,role:invitation.role,branch_ids:branchIds}});
     return NextResponse.json({success:true,message:"Invitation accepted. Your business dashboard is ready."});
   }catch(e){console.error("Invitation acceptance:",e);return fail(e instanceof Error?e.message:"Unexpected server error.",500);}
