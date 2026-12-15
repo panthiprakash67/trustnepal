@@ -286,10 +286,6 @@ export default function AdminPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    initializeAdmin();
-  }, []);
-
   async function initializeAdmin() {
     try {
       const {
@@ -370,6 +366,11 @@ export default function AdminPage() {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    void initializeAdmin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function loadCategories() {
     const { data, error } = await supabase

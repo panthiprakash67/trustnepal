@@ -655,12 +655,24 @@ setContactInfoHeight(height);
       ...new Set(replyRows.map((reply) => reply.user_id)),
     ];
 
-    const { data: profileData, error: profileError } = await supabase
-      .from("public_profiles")
-      .select("user_id, full_name, avatar_url")
-      .in("user_id", replyUserIds);
+    // These lookups do not depend on one another.
+    const [
+      { data: profileData, error: profileError },
+      { data: relatedReviews, error: relatedReviewsError },
+    ] = await Promise.all([
+      supabase
+        .from("public_profiles")
+        .select("user_id, full_name, avatar_url")
+        .in("user_id", replyUserIds),
+      // Resolve business identity from review records, not React business state.
+      supabase
+        .from("reviews")
+        .select("id, business_id")
+        .in("id", reviewIds),
+    ]);
 
     if (profileError) throw profileError;
+    if (relatedReviewsError) throw relatedReviewsError;
 
     const profileMap = new Map(
       (profileData ?? []).map((profile) => [
@@ -671,14 +683,6 @@ setContactInfoHeight(height);
         },
       ])
     );
-
-    // Resolve business identity from the review records, not React business state.
-    const { data: relatedReviews, error: relatedReviewsError } = await supabase
-      .from("reviews")
-      .select("id, business_id")
-      .in("id", reviewIds);
-
-    if (relatedReviewsError) throw relatedReviewsError;
 
     const reviewBusinessMap = new Map<number, number>(
       (relatedReviews ?? []).map((review) => [
@@ -697,26 +701,35 @@ setContactInfoHeight(height);
 
     const businessNameMap = new Map<number, string>();
 
-    if (relatedBusinessIds.length > 0) {
-      const { data: businessRows, error: businessRowsError } = await supabase
-        .from("businesses")
-        .select("id, name")
-        .in("id", relatedBusinessIds);
+    // Business names and active memberships can also be fetched together.
+    const businessRowsPromise =
+      relatedBusinessIds.length > 0
+        ? supabase
+            .from("businesses")
+            .select("id, name")
+            .in("id", relatedBusinessIds)
+        : Promise.resolve({ data: [], error: null });
 
-      if (businessRowsError) throw businessRowsError;
-
-      for (const item of businessRows ?? []) {
-        businessNameMap.set(Number(item.id), item.name);
-      }
-    }
-
-    // Legacy replies with NULL business_id are identified through active membership.
-    const { data: businessMembers, error: businessMembersError } = await supabase
+    const businessMembersPromise = supabase
       .from("business_memberships")
       .select("business_id, user_id")
       .in("business_id", relatedBusinessIds)
       .in("user_id", replyUserIds)
       .eq("is_active", true);
+
+    const [
+      { data: businessRows, error: businessRowsError },
+      { data: businessMembers },
+    ] = await Promise.all([
+      businessRowsPromise,
+      businessMembersPromise,
+    ]);
+
+    if (businessRowsError) throw businessRowsError;
+
+    for (const item of businessRows ?? []) {
+      businessNameMap.set(Number(item.id), item.name);
+    }
 
     // Membership lookup is optional; it must not prevent approved replies from displaying.
 
@@ -795,28 +808,35 @@ setContactInfoHeight(height);
       const branchIds = [...new Set(reviewRows.map((review) => review.branch_id).filter((id): id is number => id !== null))];
       const branchMap = new Map<number, { branch_name: string | null }>();
 
-      if (branchIds.length > 0) {
-        const { data: branchData, error: branchError } = await supabase
-          .from("business_branches")
-          .select("id, branch_name")
-          .in("id", branchIds);
-
-        if (branchError) throw branchError;
-        (branchData ?? []).forEach((branch) => {
-          branchMap.set(branch.id, { branch_name: branch.branch_name });
-        });
-      }
-
       const reviewUserIds = [
         ...new Set(reviewRows.map((review) => review.user_id)),
       ];
 
-      const { data: profileData, error: profileError } = await supabase
-        .from("public_profiles")
-        .select("user_id, full_name, avatar_url")
-        .in("user_id", reviewUserIds);
+      // Branch names and reviewer profiles are independent lookups.
+      const branchDataPromise =
+        branchIds.length > 0
+          ? supabase
+              .from("business_branches")
+              .select("id, branch_name")
+              .in("id", branchIds)
+          : Promise.resolve({ data: [], error: null });
 
-      if (profileError) throw profileError;
+      const [branchResult, profileResult] = await Promise.all([
+        branchDataPromise,
+        supabase
+          .from("public_profiles")
+          .select("user_id, full_name, avatar_url")
+          .in("user_id", reviewUserIds),
+      ]);
+
+      if (branchResult.error) throw branchResult.error;
+      if (profileResult.error) throw profileResult.error;
+
+      (branchResult.data ?? []).forEach((branch) => {
+        branchMap.set(branch.id, { branch_name: branch.branch_name });
+      });
+
+      const profileData = profileResult.data;
 
       const profileMap = new Map(
         (profileData ?? []).map((profile) => [
