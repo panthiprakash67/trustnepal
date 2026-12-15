@@ -45,8 +45,17 @@ export async function GET(request: NextRequest) {
     if ("response" in ctx) return ctx.response;
     const businessId = Number(request.nextUrl.searchParams.get("business_id"));
     if (!Number.isSafeInteger(businessId) || businessId <= 0) return fail("Invalid business.", 400);
-    const permission = await access(ctx.admin, ctx.user.id, businessId);
-    if (!permission.allowed) return fail("You do not have access to this business.", 403);
+
+    // Listing branches only requires an active business membership.
+    // The old implementation called access() without a branchId, which denied every Branch Manager.
+    const { data: membership, error: membershipError } = await ctx.admin.from("business_memberships")
+      .select("id, role").eq("business_id", businessId).eq("user_id", ctx.user.id)
+      .eq("is_active", true).maybeSingle();
+    if (membershipError) return fail("Unable to verify business permissions.", 500);
+    if (!membership || !["owner", "branch_manager"].includes(membership.role)) {
+      return fail("You do not have access to this business.", 403);
+    }
+    const isOwner = membership.role === "owner";
 
     const { data, error } = await ctx.admin.from("business_branches")
       .select("id, business_id, branch_name, province, district, municipality, address, google_maps_url, latitude, longitude, phone, email, is_active, created_at")
@@ -54,16 +63,14 @@ export async function GET(request: NextRequest) {
     if (error) return fail("Unable to load business branches.", 500);
 
     let visible = data ?? [];
-    if (!permission.owner) {
-      const { data: membership } = await ctx.admin.from("business_memberships").select("id")
-        .eq("business_id", businessId).eq("user_id", ctx.user.id)
-        .eq("role", "branch_manager").eq("is_active", true).single();
-      const { data: assigned } = await ctx.admin.from("business_membership_branches")
-        .select("branch_id").eq("membership_id", membership!.id);
+    if (!isOwner) {
+      const { data: assigned, error: assignmentError } = await ctx.admin.from("business_membership_branches")
+        .select("branch_id").eq("membership_id", membership.id);
+      if (assignmentError) return fail("Unable to load your branch assignments.", 500);
       const ids = new Set((assigned ?? []).map((row) => row.branch_id));
       visible = visible.filter((branch) => ids.has(branch.id));
     }
-    return NextResponse.json({ branches: visible, can_create: permission.owner });
+    return NextResponse.json({ branches: visible, can_create: isOwner });
   } catch (error) {
     console.error("Business branches GET:", error);
     return fail(error instanceof Error ? error.message : "Unexpected server error.", 500);
