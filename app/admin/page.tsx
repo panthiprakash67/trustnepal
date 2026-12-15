@@ -324,24 +324,42 @@ export default function AdminPage() {
       setUserRole(roleData.role);
       setAuthorized(true);
 
+      const initialLoaders: Promise<void>[] = [];
+
       if (["super_admin", "admin"].includes(roleData.role)) {
-        await loadCategories();
-        await loadBusinesses();
-        await loadBranchCount();
-        await loadBranchAnalytics();
+        initialLoaders.push(
+          loadCategories(),
+          loadBusinesses(),
+          loadBranchCount()
+        );
+
+        // Analytics are secondary dashboard data. Load them in the background
+        // so the main dashboard can become usable without waiting for every
+        // approved review row to be paged in.
+        void loadBranchAnalytics().catch((analyticsError) => {
+          setError(
+            analyticsError instanceof Error
+              ? analyticsError.message
+              : "Unable to load branch analytics."
+          );
+        });
       }
 
       if (roleData.role === "super_admin") {
-        await loadRoles();
+        initialLoaders.push(loadRoles());
       }
 
       if (["super_admin", "moderator"].includes(roleData.role)) {
-        await loadReviews();
-        await loadModerationHistory();
-        await loadAiModerationLogs();
+        initialLoaders.push(
+          loadReviews(),
+          loadModerationHistory(),
+          loadAiModerationLogs()
+        );
         if (roleData.role === "moderator") setMainTab("admin");
         setActiveTab("reviews");
       }
+
+      await Promise.all(initialLoaders);
     } catch (err) {
       setError(
         err instanceof Error
