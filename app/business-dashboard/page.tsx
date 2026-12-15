@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import BusinessBranchManager from "./branch-manager";
+import BusinessAnalytics from "./analytics";
+import BusinessTeamManager from "./team-manager";
 
 type Business = {
   id: number;
@@ -236,7 +239,7 @@ export default function BusinessDashboardPage() {
   const [shareMessage, setShareMessage] = useState("");
 
   const [activeTab, setActiveTab] = useState<
-    "Customer Reviews" | "Review Replies" | "Branch Management" | "Business Analytics"
+    "Customer Reviews" | "Review Replies" | "Branch Management" | "Business Analytics" | "Team Management"
   >("Customer Reviews");
 
   const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({});
@@ -1031,6 +1034,7 @@ export default function BusinessDashboardPage() {
                         "Review Replies",
                         "Branch Management",
                         "Business Analytics",
+                        ...(selectedMembership.role === "owner" ? ["Team Management" as const] : []),
                       ] as const
                     ).map((tab) => (
                       <button
@@ -1360,25 +1364,15 @@ export default function BusinessDashboardPage() {
                 )}
 
                 {activeTab === "Branch Management" && (
-                  <section className="mt-8 rounded-xl border bg-white p-6 shadow-sm">
-                    <h3 className="text-xl font-bold text-gray-900">
-                      Branch Management
-                    </h3>
-                    <p className="mt-2 text-sm text-gray-600">
-                      Branch management tools are coming next.
-                    </p>
-                  </section>
+                  <BusinessBranchManager businessId={selectedBusiness.id} role={selectedMembership.role} />
                 )}
 
                 {activeTab === "Business Analytics" && (
-                  <section className="mt-8 rounded-xl border bg-white p-6 shadow-sm">
-                    <h3 className="text-xl font-bold text-gray-900">
-                      Business Analytics
-                    </h3>
-                    <p className="mt-2 text-sm text-gray-600">
-                      Business analytics tools are coming next.
-                    </p>
-                  </section>
+                  <BusinessAnalytics businessId={selectedBusiness.id} />
+                )}
+
+                {activeTab === "Team Management" && selectedMembership.role === "owner" && (
+                  <BusinessTeamManager businessId={selectedBusiness.id} />
                 )}
               </>
             )}
