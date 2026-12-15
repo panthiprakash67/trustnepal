@@ -71,6 +71,11 @@ export async function GET(request: NextRequest) {
       reviews: reviews.map((review) => ({ ...review, rating: Number(review.rating) })),
     });
   } catch (error) {
+    // Next.js uses this internal signal to mark request-dependent routes as dynamic.
+    // Do not convert the prerender bailout into an API 500 response.
+    if (error instanceof Error && "digest" in error && error.digest === "NEXT_PRERENDER_INTERRUPTED") {
+      throw error;
+    }
     console.error("Business Analytics API:", error);
     return fail(error instanceof Error ? error.message : "Unexpected server error.", 500);
   }
