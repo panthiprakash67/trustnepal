@@ -63,7 +63,7 @@ async function verifyOwner(
 }
 
 async function validBranches(
-  admin: ReturnType<typeof createClient>,
+  admin: any,
   businessId: number,
   branchIds: number[]
 ) {
