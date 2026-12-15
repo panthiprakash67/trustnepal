@@ -1905,7 +1905,7 @@ if (loading) {
           )}
         </section>
 
-        <section className="mt-10">
+        <section id="reviews" className="mt-10">
           <div className="mb-6 flex items-center justify-between">
             <h2 className="text-2xl font-extrabold text-gray-900">
               Customer Reviews
