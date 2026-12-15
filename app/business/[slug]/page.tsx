@@ -896,6 +896,7 @@ setContactInfoHeight(height);
             .eq("business_id", businessData.id)
             .eq("status", "approved")
             .not("branch_id", "is", null),
+          loadReviews(businessData.id),
         ]);
 
         if (locationResult.error) throw locationResult.error;
@@ -931,8 +932,6 @@ setContactInfoHeight(height);
         });
 
         setBranchStats(calculatedBranchStats);
-
-        await loadReviews(businessData.id);
       } catch (err) {
         setError(
           err instanceof Error
