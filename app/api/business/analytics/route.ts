@@ -25,12 +25,12 @@ export async function GET(request: NextRequest) {
       .select("id, role").eq("business_id", businessId).eq("user_id", authData.user.id)
       .eq("is_active", true).maybeSingle();
     if (membershipError) return fail("Unable to verify business access.", 500);
-    if (!membership || !["owner", "branch_manager"].includes(membership.role)) {
+    if (!membership || !["owner", "branch_manager", "review_responder"].includes(membership.role)) {
       return fail("You do not have analytics access for this business.", 403);
     }
 
     let branchIds: number[] | null = null;
-    if (membership.role === "branch_manager") {
+    if (membership.role !== "owner") {
       const { data: assignments, error } = await admin.from("business_membership_branches")
         .select("branch_id").eq("membership_id", membership.id);
       if (error) return fail("Unable to load your branch assignments.", 500);
