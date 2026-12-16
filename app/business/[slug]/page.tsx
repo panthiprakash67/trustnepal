@@ -4,6 +4,7 @@
 import { Suspense, useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { MessageSquare, ArrowLeft, MapPin, Reply, ArrowUpRight, UserRound, ChevronDown, ChevronUp, MoreVertical, BadgeCheck, Flag, X } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 
@@ -1210,10 +1211,17 @@ if (loading) {
   return (
     <main className="min-h-screen bg-gray-50">
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4">
           <Link href="/" className="flex shrink-0 items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700 text-xl font-black text-white">
-              T
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700">
+              <Image
+                src="/trustnepal-seal.webp"
+                alt="TrustNepal"
+                width={40}
+                height={40}
+                priority
+                className="h-full w-full rounded-xl object-contain"
+              />
             </div>
 
             <div>
@@ -1240,7 +1248,7 @@ if (loading) {
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-5 py-10">
+      <div className="mx-auto max-w-7xl px-5 py-6">
         <section className="relative rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-10">
           <div className="absolute right-4 top-4 z-40">
             <div ref={businessMenuRef} className="relative">
@@ -1701,7 +1709,7 @@ if (loading) {
                                 onClick={(e) => e.stopPropagation()}
                                 className="mt-2 inline-block text-xs font-semibold text-green-700 hover:underline"
                               >
-                                Get Directions on Google Maps ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢
+                                Get Directions on Google Maps <ArrowUpRight size={14} className="inline ml-1" />
                               </a>
                             )}
 

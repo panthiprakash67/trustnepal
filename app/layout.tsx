@@ -18,6 +18,11 @@ export const metadata: Metadata = {
   title: "TrustNepal | Nepal's Trusted Review Platform",
   description:
     "Discover honest reviews, compare ratings, and make smarter decisions with TrustNepal - Nepal's trusted review platform.",
+  icons: {
+    icon: "/trustnepal-seal.webp",
+    shortcut: "/trustnepal-seal.webp",
+    apple: "/trustnepal-seal.webp",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
