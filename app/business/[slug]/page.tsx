@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -154,9 +154,17 @@ export async function generateMetadata({
   };
 }
 
-async function DynamicMarker() {
+async function ConnectionMarker() {
   await connection();
   return null;
+}
+
+function DynamicMarker() {
+  return (
+    <Suspense fallback={null}>
+      <ConnectionMarker />
+    </Suspense>
+  );
 }
 
 export default function BusinessProfilePage() {
@@ -165,9 +173,7 @@ export default function BusinessProfilePage() {
       <Suspense fallback={null}>
         <BusinessProfileClient />
       </Suspense>
-      <Suspense fallback={null}>
-        <DynamicMarker />
-      </Suspense>
+      <DynamicMarker />
     </>
   );
 }
