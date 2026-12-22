@@ -5,7 +5,7 @@ import { Suspense, useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
-import { MessageSquare, ArrowLeft, MapPin, Reply, ArrowUpRight, UserRound, ChevronDown, ChevronUp, MoreVertical, BadgeCheck, Flag, X } from "lucide-react";
+import { MessageSquare, ArrowLeft, MapPin, Reply, ArrowUpRight, UserRound, ChevronDown, ChevronUp, MoreVertical, BadgeCheck, Flag, ZoomIn, ZoomOut, RotateCcw, X } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 
 type Business = {
@@ -2305,32 +2305,36 @@ if (loading) {
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3"
         >
           <div
-            className="absolute right-4 top-4 z-10 flex items-center gap-2"
+            className="fixed right-3 top-3 z-[110] flex max-w-[calc(100vw-1.5rem)] items-center gap-2 rounded-2xl border border-white/20 bg-gray-950/90 p-2 shadow-2xl backdrop-blur"
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setLightboxZoom((zoom) => Math.max(1, zoom - 0.5))}
               disabled={lightboxZoom <= 1}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg disabled:opacity-40"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-gray-900 shadow-md transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Zoom out"
+              title="Zoom out"
             >
-              ÃƒÂ¢Ã‹â€ Ã¢â‚¬â„¢
+              <ZoomOut size={21} strokeWidth={2.5} />
             </button>
             <button
               type="button"
               onClick={() => setLightboxZoom((zoom) => Math.min(3, zoom + 0.5))}
               disabled={lightboxZoom >= 3}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg disabled:opacity-40"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-gray-900 shadow-md transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label="Zoom in"
+              title="Zoom in"
             >
-              +
+              <ZoomIn size={21} strokeWidth={2.5} />
             </button>
             <button
               type="button"
               onClick={() => setLightboxZoom(1)}
-              className="rounded-full bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-lg"
+              className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-white px-3 text-sm font-semibold text-gray-900 shadow-md transition hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
+              title="Reset zoom"
             >
+              <RotateCcw size={16} />
               Reset
             </button>
             <button
@@ -2339,10 +2343,11 @@ if (loading) {
                 setLightboxImage(null);
                 setLightboxZoom(1);
               }}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-2xl font-bold text-gray-900 shadow-lg"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-500 text-white shadow-md transition hover:bg-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               aria-label="Close image"
+              title="Close image"
             >
-              ÃƒÆ’Ã¢â‚¬â€
+              <X size={21} strokeWidth={2.5} />
             </button>
           </div>
 
