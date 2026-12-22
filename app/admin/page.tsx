@@ -1045,7 +1045,7 @@ export default function AdminPage() {
     setError("");
 
     try {
-      const companyUrl = `https://trustnepal.vercel.app/business/${encodeURIComponent(company.slug)}`;
+      const companyUrl = `https://thetrustnepal.com/business/${encodeURIComponent(company.slug)}`;
       const dataUrl = await QRCode.toDataURL(companyUrl, {
         width: 700,
         margin: 3,
@@ -1086,7 +1086,7 @@ export default function AdminPage() {
       ctx.fillStyle = "#F5F9F6";
       ctx.fillRect(0, 0, width, height);
 
-      // TrustNepal header
+      // The Trust Nepal header
       ctx.fillStyle = "#FFFFFF";
       ctx.beginPath();
       ctx.roundRect(42, 42, 1116, 273, 32);
@@ -1100,7 +1100,7 @@ export default function AdminPage() {
 
       ctx.fillStyle = green;
       ctx.font = "bold 82px Arial";
-      ctx.fillText("TrustNepal", 600, 125);
+      ctx.fillText("The Trust Nepal", 600, 125);
 
       ctx.fillStyle = muted;
       ctx.font = "31px Arial";
@@ -1183,7 +1183,7 @@ export default function AdminPage() {
       ctx.font = "23px Arial";
       ctx.fillText("Your experience matters. Share your review.", 600, footerY + 55);
 
-      // TrustNepal footer
+      // The Trust Nepal footer
       ctx.fillStyle = green;
       ctx.beginPath();
       ctx.roundRect(42, height - 125, 1116, 83, 22);
@@ -1191,10 +1191,10 @@ export default function AdminPage() {
 
       ctx.fillStyle = "#FFFFFF";
       ctx.font = "bold 24px Arial";
-      ctx.fillText("TRUSTNEPAL  " + String.fromCodePoint(0x2022) + "  SHARE YOUR EXPERIENCE", 600, height - 83);
+      ctx.fillText("THE TRUST NEPAL  " + String.fromCodePoint(0x2022) + "  SHARE YOUR EXPERIENCE", 600, height - 83);
 
       const link = document.createElement("a");
-      link.download = `${qrCompany.slug}-trustnepal-qr-poster.png`;
+      link.download = `${qrCompany.slug}-the-trust-nepal-qr-poster.png`;
       link.href = canvas.toDataURL("image/png");
       document.body.appendChild(link);
       link.click();
@@ -2060,7 +2060,7 @@ export default function AdminPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5">
           <div>
             <h1 className="text-2xl font-extrabold">
-              TrustNepal Admin
+              The Trust Nepal Admin
             </h1>
             <p className="mt-1 text-sm text-gray-400">
               Platform Management Dashboard
@@ -3644,7 +3644,7 @@ export default function AdminPage() {
                 </h2>
 
                 <p className="mt-1 text-sm text-gray-500">
-                  Manage companies listed on TrustNepal.
+                  Manage companies listed on The Trust Nepal.
                 </p>
 
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -3731,11 +3731,11 @@ export default function AdminPage() {
                             </p>
                             <img
                               src={qrDataUrl}
-                              alt={`TrustNepal QR code for ${company.name}`}
+                              alt={`The Trust Nepal QR code for ${company.name}`}
                               className="h-56 w-56 max-w-full rounded border border-gray-100"
                             />
                             <p className="mt-2 max-w-56 break-all text-xs text-gray-500">
-                              https://trustnepal.vercel.app/business/{company.slug}
+                              https://thetrustnepal.com/business/{company.slug}
                             </p>
                             <button
                               onClick={downloadCompanyQr}
@@ -3802,7 +3802,7 @@ export default function AdminPage() {
               </h2>
 
               <p className="mt-2 text-sm text-gray-500">
-                The person must already have a registered TrustNepal account.
+                The person must already have a registered account on The Trust Nepal.
               </p>
 
               <form onSubmit={assignRole} className="mt-5 space-y-4">

@@ -58,7 +58,7 @@ export default function BusinessTeamManager({ businessId }: { businessId:number 
   return <section className="mt-8 space-y-6">
     <div className="rounded-xl border bg-white p-6 shadow-sm">
       <h3 className="text-xl font-bold text-gray-900">Team Management</h3>
-      <p className="mt-1 text-sm text-gray-600">Invite and manage this business's Owners, Branch Managers and Review Responders. These roles do not grant TrustNepal platform permissions.</p>
+      <p className="mt-1 text-sm text-gray-600">Invite and manage this business's Owners, Branch Managers and Review Responders. These roles do not grant The Trust Nepal platform permissions.</p>
       {error&&<p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       {message&&<p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">{message}</p>}
       <form onSubmit={invite} className="mt-5 grid gap-4 md:grid-cols-2">

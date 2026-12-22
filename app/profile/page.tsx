@@ -175,7 +175,7 @@ export default function ProfilePage() {
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
           <Link href="/" className="text-2xl font-extrabold text-green-700">
-            TrustNepal
+            The Trust Nepal
           </Link>
 
           <Link
@@ -194,7 +194,7 @@ export default function ProfilePage() {
           </h1>
 
           <p className="mt-2 text-gray-500">
-            Manage your TrustNepal account information.
+            Manage your The Trust Nepal account information.
           </p>
 
           <form onSubmit={handleSave} className="mt-8 space-y-6">

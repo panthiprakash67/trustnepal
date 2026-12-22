@@ -15,13 +15,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TrustNepal | Nepal's Trusted Review Platform",
+  metadataBase: new URL("https://thetrustnepal.com"),
+  title: "The Trust Nepal | Nepal's Trusted Review Platform",
   description:
-    "Discover honest reviews, compare ratings, and make smarter decisions with TrustNepal - Nepal's trusted review platform.",
+    "Discover honest reviews, compare ratings, and make smarter decisions with The Trust Nepal - Nepal's trusted review platform.",
   icons: {
-    icon: "/trustnepal-seal.webp",
-    shortcut: "/trustnepal-seal.webp",
-    apple: "/trustnepal-seal.webp",
+    icon: "/the-trust-nepal-logo.svg",
+    shortcut: "/the-trust-nepal-logo.svg",
+    apple: "/the-trust-nepal-logo.svg",
   },
 };
 

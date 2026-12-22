@@ -132,7 +132,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       members: (memberships ?? []).map((item) => ({
         ...item,
-        full_name: profileMap.get(item.user_id) || "TrustNepal User",
+        full_name: profileMap.get(item.user_id) || "The Trust Nepal User",
         branch_ids: (assignments ?? [])
           .filter((assignment) => assignment.membership_id === item.id)
           .map((assignment) => assignment.branch_id),

@@ -267,7 +267,7 @@ export default function BusinessRegisterForm(_: Props) {
         if (insertError) throw insertError;
 
         setMessage(
-          "Your business claim request has been submitted successfully. The TrustNepal Admin team will review it."
+          "Your business claim request has been submitted successfully. The Trust Nepal Admin team will review it."
         );
         setBusinessId("");
         setClaimantName("");
@@ -297,7 +297,7 @@ export default function BusinessRegisterForm(_: Props) {
         if (insertError) throw insertError;
 
         setMessage(
-          "Your new business registration request has been submitted successfully. It will appear on TrustNepal after Admin approval."
+          "Your new business registration request has been submitted successfully. It will appear on The Trust Nepal after Admin approval."
         );
         setBusinessName("");
         setCategoryId("");
@@ -359,14 +359,14 @@ export default function BusinessRegisterForm(_: Props) {
             Business Registration
           </h2>
           <p className="mt-2 text-sm leading-6 text-gray-600">
-            Please log in to your TrustNepal account before claiming an
+            Please log in to your account on The Trust Nepal before claiming an
             existing business or registering a new business. Your request
-            will be reviewed by the TrustNepal Admin team.
+            will be reviewed by The Trust Nepal Admin team.
           </p>
         </div>
 
         <div className="rounded-lg bg-green-50 p-4 text-sm text-green-900">
-          You can use your existing TrustNepal account. If you do not have an
+          You can use your existing account on The Trust Nepal. If you do not have an
           account yet, create one first and then return here.
         </div>
 
@@ -382,7 +382,7 @@ export default function BusinessRegisterForm(_: Props) {
           Business Registration
         </h2>
         <p className="mt-1 text-sm leading-6 text-gray-600">
-          Claim a business already listed on TrustNepal or submit a new
+          Claim a business already listed on The Trust Nepal or submit a new
           business for Admin verification.
         </p>
       </div>
@@ -753,7 +753,7 @@ export default function BusinessRegisterForm(_: Props) {
 
         <div className="rounded-lg bg-amber-50 p-3 text-sm leading-5 text-amber-900">
           Submitting this form does not automatically verify the business.
-          TrustNepal Admin must review and approve your request first.
+          The Trust Nepal Admin must review and approve your request first.
         </div>
 
         <button

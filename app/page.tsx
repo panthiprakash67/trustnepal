@@ -83,17 +83,17 @@ const translations = {
     heroFirst: "Find What Nepal",
     heroSecond: "Really Thinks.",
     heroDescription:
-      "Discover honest reviews, compare ratings and share your experiences. Make smarter decisions with TrustNepal.",
+      "Discover honest reviews, compare ratings and share your experiences. Make smarter decisions with The Trust Nepal.",
     searchPlaceholder: "Search businesses, products, hotels...",
     search: "Search",
     popular: "Popular searches:",
     stats: ["Built for Nepal", "Honest Reviews", "Our Community", "Better Decisions"],
-    explore: "Explore TrustNepal",
+    explore: "Explore The Trust Nepal",
     allCategories: "Explore Categories",
     categoryDescription: "Everything you want to know, all in one place.",
     discover: "Discover & Compare",
     exploreBusinesses: "Explore Businesses",
-    businessDescription: "Discover businesses listed on TrustNepal.",
+    businessDescription: "Discover businesses listed on The Trust Nepal.",
     clearFilters: "Clear Filters",
     loadingBusinesses: "Loading businesses...",
     couldNotLoad: "Could not load businesses.",
@@ -109,11 +109,11 @@ const translations = {
     callTitle: "Your Experience Matters.",
     callDescription:
       "Help other people make better decisions. Share your honest experiences and become part of Nepal's trusted review community.",
-    exploreTrust: "Explore TrustNepal",
-    joinToday: "Join TrustNepal Today",
+    exploreTrust: "Explore The Trust Nepal",
+    joinToday: "Join The Trust Nepal Today",
     about: "About",
     aboutDescription:
-      "TrustNepal is a platform designed to bring Nepal's consumers together. Our vision is to make honest reviews and transparent ratings accessible to everyone in Nepal.",
+      "The Trust Nepal is a platform designed to bring Nepal's consumers together. Our vision is to make honest reviews and transparent ratings accessible to everyone in Nepal.",
     discoverRate: "Discover. Rate. Review. Trust.",
     aboutTagline:
       "A better Nepal starts with informed decisions and honest experiences.",
@@ -146,17 +146,17 @@ const translations = {
     madeForNepal: "नेपालका लागि, नेपालीहरूद्वारा",
     heroFirst: "नेपालका कुरा",
     heroSecond: "वास्तवमै जान्नुहोस्।",
-    heroDescription: "वास्तविक समीक्षा पढ्नुहोस्, रेटिङ तुलना गर्नुहोस् र आफ्ना अनुभव साझा गर्नुहोस्। TrustNepal सँग सही निर्णय लिनुहोस्।",
+    heroDescription: "वास्तविक समीक्षा पढ्नुहोस्, रेटिङ तुलना गर्नुहोस् र आफ्ना अनुभव साझा गर्नुहोस्। The Trust Nepal मार्फत सही निर्णय लिनुहोस्।",
     searchPlaceholder: "व्यवसाय, उत्पादन, होटल खोज्नुहोस्...",
     search: "खोज्नुहोस्",
     popular: "लोकप्रिय खोजी:",
     stats: ["नेपालका लागि निर्मित", "वास्तविक समीक्षा", "हाम्रो समुदाय", "सही निर्णय"],
-    explore: "TrustNepal अन्वेषण गर्नुहोस्",
+    explore: "The Trust Nepal हेर्नुहोस्",
     allCategories: "श्रेणीहरू हेर्नुहोस्",
     categoryDescription: "तपाईंलाई चाहिने सबै जानकारी एकै ठाउँमा।",
     discover: "खोज्नुहोस् र तुलना गर्नुहोस्",
     exploreBusinesses: "व्यवसायहरू हेर्नुहोस्",
-    businessDescription: "TrustNepal मा सूचीकृत व्यवसायहरू पत्ता लगाउनुहोस्।",
+    businessDescription: "The Trust Nepal मा सूचीकृत व्यवसायहरू पत्ता लगाउनुहोस्।",
     clearFilters: "फिल्टर हटाउनुहोस्",
     loadingBusinesses: "व्यवसायहरू लोड हुँदैछन्...",
     couldNotLoad: "व्यवसायहरू लोड गर्न सकिएन।",
@@ -171,10 +171,10 @@ const translations = {
     showAll: "सबै व्यवसाय देखाउनुहोस्",
     callTitle: "तपाईंको अनुभव महत्वपूर्ण छ।",
     callDescription: "अरूलाई राम्रो निर्णय लिन सहयोग गर्नुहोस्। आफ्ना वास्तविक अनुभव साझा गर्नुहोस् र नेपालको विश्वसनीय समीक्षा समुदायको हिस्सा बन्नुहोस्।",
-    exploreTrust: "TrustNepal हेर्नुहोस्",
-    joinToday: "आजै TrustNepal मा सामेल हुनुहोस्",
+    exploreTrust: "The Trust Nepal हेर्नुहोस्",
+    joinToday: "आजै The Trust Nepal मा सामेल हुनुहोस्",
     about: "हाम्रोबारे",
-    aboutDescription: "TrustNepal नेपालको उपभोक्ताहरूलाई जोड्ने उद्देश्यले बनाइएको मञ्च हो। हाम्रो लक्ष्य नेपालका सबै मानिसलाई वास्तविक समीक्षा र पारदर्शी रेटिङ उपलब्ध गराउनु हो।",
+    aboutDescription: "The Trust Nepal नेपाली उपभोक्ताहरूलाई जोड्ने उद्देश्यले बनाइएको मञ्च हो। हाम्रो लक्ष्य नेपालका सबै मानिसलाई वास्तविक समीक्षा र पारदर्शी रेटिङ उपलब्ध गराउनु हो।",
     discoverRate: "खोज्नुहोस्। मूल्याङ्कन गर्नुहोस्। समीक्षा गर्नुहोस्। विश्वास गर्नुहोस्।",
     aboutTagline: "जानकारीमा आधारित निर्णय र वास्तविक अनुभवबाट राम्रो नेपाल निर्माण हुन्छ।",
     proudly: "नेपालका लागि गर्वका साथ निर्मित।",
@@ -655,8 +655,8 @@ export default function Home() {
           <Link href="/" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className={`flex shrink-0 items-center ${showStickySearch ? "gap-1.5" : "gap-2"} md:gap-2`}>
             <div className={`flex items-center justify-center rounded-xl bg-green-700 ${showStickySearch ? "h-8 w-8" : "h-10 w-10"} md:h-10 md:w-10`}>
               <Image
-                src="/trustnepal-seal.webp"
-                alt="TrustNepal"
+                src="/the-trust-nepal-logo.svg"
+                alt="The Trust Nepal"
                 width={40}
                 height={40}
                 priority
@@ -666,7 +666,7 @@ export default function Home() {
 
             <div>
               <h1 className={`font-extrabold tracking-tight ${showStickySearch ? "text-xl" : "text-2xl"} md:text-2xl`}>
-                Trust<span className="text-green-700">Nepal</span>
+                The Trust <span className="text-green-700">Nepal</span>
               </h1>
               <p className={`text-[10px] font-semibold tracking-widest text-gray-400 ${showStickySearch ? "hidden md:block" : ""}`}>
                 {t.tagline}
@@ -1014,7 +1014,7 @@ export default function Home() {
 
                             <div className="min-w-0">
                               <p className="truncate text-sm font-bold text-gray-900">
-                                {review.full_name || "TrustNepal Member"}
+                                {review.full_name || "The Trust Nepal Member"}
                               </p>
                               <p className="mt-1 text-xs text-gray-500">
                                 {new Date(review.created_at).toLocaleDateString(
@@ -1304,7 +1304,7 @@ export default function Home() {
         <div className="grid gap-10 md:grid-cols-2 md:items-center">
           <div>
             <h2 className="text-3xl font-black">
-              {t.about} <span className="text-green-700">TrustNepal</span>
+              {t.about} <span className="text-green-700">The Trust Nepal</span>
             </h2>
             <p className="mt-5 leading-8 text-gray-600">
               {t.aboutDescription}
@@ -1330,7 +1330,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 md:flex-row md:items-center">
           <div>
             <h2 className="text-2xl font-black">
-              Trust<span className="text-green-400">Nepal</span>
+              The Trust <span className="text-green-400">Nepal</span>
             </h2>
             <p className="mt-2 text-sm text-gray-400">
               {t.footerTagline}
@@ -1362,7 +1362,7 @@ export default function Home() {
           </div>
 
           <p className="text-xs text-gray-500">
-            {String.fromCodePoint(0x00A9)} 2026 TrustNepal. {t.copyright}
+            {String.fromCodePoint(0x00A9)} 2026 The Trust Nepal. {t.copyright}
           </p>
         </div>
       </footer>

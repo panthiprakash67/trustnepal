@@ -155,7 +155,7 @@ export async function GET(request: NextRequest) {
 
     const result = rows.map((reply) => ({
       ...reply,
-      author_name: profileMap.get(reply.user_id) || "TrustNepal Member",
+      author_name: profileMap.get(reply.user_id) || "The Trust Nepal Member",
       reply_type: reply.business_id === null ? "public_user" : "business",
       business:
         reply.business_id === null

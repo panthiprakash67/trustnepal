@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 512 512" width="512" height="512"
+     role="img" aria-labelledby="title desc">
+
+  <title id="title">THE TRUST NEPAL</title>
+  <desc id="desc">Circular green emblem with curved brand text, stars, a serif T and Himalayan mountains.</desc>
+
+  <defs>
+    <path id="upper-arc" d="M 66,256 A 190,190 0 0,1 446,256"/>
+    <path id="lower-arc" d="M 66,256 A 190,190 0 0,0 446,256"/>
+
+    <path id="five-star"
+      d="M0,-10 L2.35,-3.25 L9.5,-3.1 L3.8,1.3 L5.9,8.2 L0,4.1 L-5.9,8.2 L-3.8,1.3 L-9.5,-3.1 L-2.35,-3.25 Z"/>
+
+    <path id="small-star"
+      d="M0,-6 L1.5,-2 L5.7,-1.8 L2.3,0.9 L3.6,5 L0,2.6 L-3.6,5 L-2.3,0.9 L-5.7,-1.8 L-1.5,-2 Z"/>
+  </defs>
+
+  <!-- White circular seal and double outer border -->
+  <circle cx="256" cy="256" r="247" fill="#ffffff"/>
+  <circle cx="256" cy="256" r="241"
+          fill="none" stroke="#008C2E" stroke-width="9"/>
+  <circle cx="256" cy="256" r="226"
+          fill="none" stroke="#008C2E" stroke-width="7"/>
+
+  <!-- Curved brand name -->
+  <text fill="#008C2E"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="29" font-weight="bold" letter-spacing="2.2">
+    <textPath xlink:href="#upper-arc" href="#upper-arc"
+              startOffset="50%" text-anchor="middle">
+      THE TRUST NEPAL
+    </textPath>
+  </text>
+
+  <!-- Curved tagline -->
+  <text fill="#008C2E"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="18" font-weight="bold" letter-spacing="1.15">
+    <textPath xlink:href="#lower-arc" href="#lower-arc"
+              startOffset="50%" text-anchor="middle">
+      NEPAL'S REVIEW PLATFORM
+    </textPath>
+  </text>
+
+  <!-- Large stars on both sides of the outer text -->
+  <use xlink:href="#five-star" href="#five-star"
+       transform="translate(76 256) scale(1.65)" fill="#008C2E"/>
+  <use xlink:href="#five-star" href="#five-star"
+       transform="translate(436 256) scale(1.65)" fill="#008C2E"/>
+
+  <!-- Inner circular border -->
+  <circle cx="256" cy="256" r="151"
+          fill="#ffffff" stroke="#008C2E" stroke-width="5"/>
+
+  <!-- Small stars surrounding the central symbol -->
+  <g fill="#008C2E">
+    <use xlink:href="#small-star" href="#small-star" transform="translate(256 119) scale(1.15)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(316 133)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(365 174)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(385 232)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(385 290)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(365 344)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(316 379)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(256 393) scale(1.15)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(196 379)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(147 344)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(127 290)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(127 232)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(147 174)"/>
+    <use xlink:href="#small-star" href="#small-star" transform="translate(196 133)"/>
+  </g>
+
+  <!-- Central serif T -->
+  <text x="256" y="278"
+        text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="132" font-weight="bold"
+        fill="#008C2E">T</text>
+
+  <!-- Himalayan mountain illustration -->
+  <g fill="#008C2E">
+    <path d="M151 355 L205 286 L226 311 L270 250 L326 323 L344 302 L375 355 Z"/>
+    <path d="M205 286 L226 311 L242 291 L270 250 L252 300 L235 321 L219 306 Z"
+          fill="#ffffff"/>
+    <path d="M270 250 L291 290 L278 278 L270 292 L258 278 Z"
+          fill="#ffffff"/>
+    <path d="M326 323 L344 302 L375 355 L339 355 Z" opacity="0.85"/>
+  </g>
+
+  <!-- Mountain snow detail -->
+  <path d="M226 311 L242 291 L254 309 L240 302 Z"
+        fill="#ffffff"/>
+</svg>

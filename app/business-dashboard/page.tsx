@@ -106,12 +106,12 @@ async function createReviewShareImage(
   reviews: CustomerReview[]
 ): Promise<Blob> {
   const logo = new Image();
-  logo.src = "/trustnepal-seal.webp";
+  logo.src = "/the-trust-nepal-logo.svg";
 
   try {
     await logo.decode();
   } catch {
-    throw new Error("TrustNepal official seal logo could not be loaded.");
+    throw new Error("The Trust Nepal official seal logo could not be loaded.");
   }
 
   const canvas = document.createElement("canvas");
@@ -446,7 +446,7 @@ async function createReviewShareImage(
   ctx.textAlign = "left";
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 45px Arial";
-  ctx.fillText("TrustNepal", 250, footerTop + 76);
+  ctx.fillText("The Trust Nepal", 250, footerTop + 76);
 
   ctx.fillStyle = "#dcfce7";
   ctx.font = "24px Arial";
@@ -457,7 +457,7 @@ async function createReviewShareImage(
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 24px Arial";
   ctx.fillText(
-    "Read more reviews at trustnepal.vercel.app",
+    "Read more reviews at thetrustnepal.com",
     width / 2,
     footerTop + 168
   );
@@ -695,7 +695,7 @@ export default function BusinessDashboardPage() {
             ...review,
             rating: Number(review.rating),
             customer_name:
-              profileMap.get(review.user_id) || "TrustNepal Customer",
+              profileMap.get(review.user_id) || "The Trust Nepal Customer",
             branch_name: review.branch_id
               ? branchMap.get(review.branch_id) || "Business Branch"
               : "Overall Business Review",
@@ -842,7 +842,7 @@ export default function BusinessDashboardPage() {
                 review_text: review.review_text,
                 review_date: review.created_at,
                 customer_name:
-                  reviewerMap.get(review.user_id) || "TrustNepal Customer",
+                  reviewerMap.get(review.user_id) || "The Trust Nepal Customer",
                 branch_name: review.branch_id
                   ? ownBranchMap.get(review.branch_id) || "Business Branch"
                   : "Overall Business Review",
@@ -1016,13 +1016,13 @@ export default function BusinessDashboardPage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "trustnepal-customer-reviews.png";
+      link.download = "the-trust-nepal-customer-reviews.png";
       document.body.appendChild(link);
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
 
-      setShareMessage("Your TrustNepal review image has been downloaded.");
+      setShareMessage("Your review image from The Trust Nepal has been downloaded.");
     } catch (err) {
       setShareMessage(
         err instanceof Error ? err.message : "Image download failed."
@@ -1043,11 +1043,11 @@ export default function BusinessDashboardPage() {
 
       const file = new File(
         [blob],
-        "trustnepal-customer-reviews.png",
+        "the-trust-nepal-customer-reviews.png",
         { type: "image/png" }
       );
 
-      const shareUrl = `https://trustnepal.vercel.app/business/${selectedBusiness.slug}#reviews`;
+      const shareUrl = `https://thetrustnepal.com/business/${selectedBusiness.slug}#reviews`;
 
       if (
         typeof navigator.share === "function" &&
@@ -1055,8 +1055,8 @@ export default function BusinessDashboardPage() {
         navigator.canShare({ files: [file] })
       ) {
         await navigator.share({
-          title: `${selectedBusiness.name} - TrustNepal Reviews`,
-          text: `Customer reviews shared from TrustNepal. ${shareUrl}`,
+          title: `${selectedBusiness.name} - The Trust Nepal Reviews`,
+          text: `Customer reviews shared from The Trust Nepal. ${shareUrl}`,
           files: [file],
         });
 
@@ -1083,7 +1083,7 @@ export default function BusinessDashboardPage() {
   async function copyBusinessLink() {
     if (!selectedBusiness) return;
 
-    const shareUrl = `https://trustnepal.vercel.app/business/${selectedBusiness.slug}#reviews`;
+    const shareUrl = `https://thetrustnepal.com/business/${selectedBusiness.slug}#reviews`;
 
     try {
       await navigator.clipboard.writeText(shareUrl);
@@ -1096,7 +1096,7 @@ export default function BusinessDashboardPage() {
   function openFacebookShare() {
     if (!selectedBusiness) return;
 
-    const shareUrl = `https://trustnepal.vercel.app/business/${selectedBusiness.slug}#reviews`;
+    const shareUrl = `https://thetrustnepal.com/business/${selectedBusiness.slug}#reviews`;
     window.open(
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
       "_blank",
@@ -1123,7 +1123,7 @@ export default function BusinessDashboardPage() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5">
           <div>
             <Link href="/" className="text-xl font-bold text-blue-700">
-              TrustNepal
+              The Trust Nepal
             </Link>
             <p className="mt-1 text-sm text-gray-500">Business Dashboard</p>
           </div>
@@ -1156,7 +1156,7 @@ export default function BusinessDashboardPage() {
             Welcome to Your Business Dashboard
           </h1>
           <p className="mt-2 text-sm text-gray-600">
-            Manage your TrustNepal business account from one place.
+            Manage your business account on The Trust Nepal from one place.
           </p>
         </div>
 
@@ -1173,7 +1173,7 @@ export default function BusinessDashboardPage() {
             </h2>
             <p className="mt-3 text-sm text-gray-600">
               Your account does not currently have an active Business
-              Membership. Please contact TrustNepal Administration if you
+              Membership. Please contact The Trust Nepal Administration if you
               believe this is a mistake.
             </p>
             <Link
@@ -1249,7 +1249,7 @@ export default function BusinessDashboardPage() {
                       {roleLabel(selectedMembership.role)}
                     </h3>
                     <p className="mt-2 text-sm text-gray-500">
-                      Assigned by TrustNepal
+                      Assigned by The Trust Nepal
                     </p>
                   </div>
 
@@ -1309,7 +1309,7 @@ export default function BusinessDashboardPage() {
                         Customer Reviews
                       </h3>
                       <p className="mt-1 text-sm text-gray-500">
-                        Select customer reviews to create a TrustNepal-branded
+                        Select customer reviews to create a share image branded with The Trust Nepal
                         share image.
                       </p>
                     </div>
@@ -1473,7 +1473,7 @@ export default function BusinessDashboardPage() {
                         </h4>
                         <p className="mt-1 text-sm text-gray-600">
                           The share image includes only the reviews you have
-                          selected, with TrustNepal branding.
+                          selected, with The Trust Nepal branding.
                         </p>
 
                         <div className="mt-4 flex flex-wrap gap-3">

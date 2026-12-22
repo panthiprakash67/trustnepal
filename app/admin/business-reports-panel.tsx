@@ -172,7 +172,7 @@ export default function BusinessReportsPanel() {
           <div>
             <h2 className="text-xl font-bold text-gray-900">Business Reports</h2>
             <p className="mt-1 text-sm text-gray-600">
-              Review reports submitted about businesses on TrustNepal.
+              Review reports submitted about businesses on The Trust Nepal.
             </p>
           </div>
 

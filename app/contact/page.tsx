@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useLanguage } from "../components/language-provider";
@@ -13,7 +13,7 @@ export default function ContactPage() {
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5">
           <Link href="/" className="text-2xl font-extrabold tracking-tight">
-            Trust<span className="text-green-700">Nepal</span>
+            The Trust <span className="text-green-700">Nepal</span>
           </Link>
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
@@ -27,7 +27,7 @@ export default function ContactPage() {
       <section className="mx-auto max-w-4xl px-5 py-16">
         <div className="mb-12 text-center">
           <p className="mb-3 text-sm font-bold uppercase tracking-widest text-green-700">
-            TrustNepal
+            The Trust Nepal
           </p>
           <h1 className="text-4xl font-black tracking-tight sm:text-5xl">
             {ne ? "हामीलाई सम्पर्क गर्नुहोस्" : "Contact Us"}
@@ -83,14 +83,14 @@ export default function ContactPage() {
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-gray-300">
             {ne
-              ? "TrustNepal लाई अझ राम्रो र विश्वासिलो प्लेटफर्म बनाउन तपाईंको प्रतिक्रिया र सुझावले महत्त्वपूर्ण भूमिका खेल्छ।"
-              : "Your feedback and suggestions help us make TrustNepal a better and more trustworthy platform."}
+              ? "The Trust Nepal लाई अझ राम्रो र विश्वासिलो प्लेटफर्म बनाउन तपाईंको प्रतिक्रिया र सुझावले महत्त्वपूर्ण भूमिका खेल्छ।"
+              : "Your feedback and suggestions help us make The Trust Nepal a better and more trustworthy platform."}
           </p>
         </div>
       </section>
 
       <footer className="border-t border-gray-200 bg-white py-6 text-center text-sm text-gray-500">
-        © 2026 TrustNepal. {ne ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
+        © 2026 The Trust Nepal. {ne ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
       </footer>
     </main>
   );

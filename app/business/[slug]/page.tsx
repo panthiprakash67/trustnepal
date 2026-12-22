@@ -187,7 +187,7 @@ function ReplyList({
 
               <div className="min-w-0">
                 <p className="font-semibold text-gray-900">
-                  {reply.business_name || reply.full_name || "TrustNepal Member"}
+                  {reply.business_name || reply.full_name || "The Trust Nepal Member"}
                 </p>
                 <p className="text-xs text-gray-400">
                   {new Date(reply.created_at).toLocaleDateString()}
@@ -1050,7 +1050,7 @@ setContactInfoHeight(height);
         result.decision === "auto_approved"
           ? "Your review has been published successfully."
           : result.moderationReason === "profanity"
-            ? "Your review contains language that may not comply with TrustNepal's Review Policy. Therefore, it has been forwarded to our admin team for approval. It will be published publicly if approved."
+            ? "Your review contains language that may not comply with The Trust Nepal's Review Policy. Therefore, it has been forwarded to our admin team for approval. It will be published publicly if approved."
             : "Your review has been submitted and is awaiting review. It will appear publicly after approval."
       );
     } catch (err) {
@@ -1215,8 +1215,8 @@ if (loading) {
           <Link href="/" className="flex shrink-0 items-center gap-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700">
               <Image
-                src="/trustnepal-seal.webp"
-                alt="TrustNepal"
+                src="/the-trust-nepal-logo.svg"
+                alt="The Trust Nepal"
                 width={40}
                 height={40}
                 priority
@@ -1226,7 +1226,7 @@ if (loading) {
 
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">
-                Trust<span className="text-green-700">Nepal</span>
+                The Trust <span className="text-green-700">Nepal</span>
               </h1>
               <p className="text-[10px] font-semibold tracking-widest text-gray-400">
                 NEPAL'S REVIEW PLATFORM
@@ -1988,7 +1988,7 @@ if (loading) {
 
                         <div>
                           <p className="font-bold text-gray-900">
-                            {review.full_name || "TrustNepal Member"}
+                            {review.full_name || "The Trust Nepal Member"}
                           </p>
 
                         </div>
@@ -2160,7 +2160,7 @@ if (loading) {
             href="/"
             className="font-semibold text-green-700 hover:underline"
           >
-            <ArrowLeft size={15} className="inline mr-1" /> Explore more businesses on TrustNepal
+            <ArrowLeft size={15} className="inline mr-1" /> Explore more businesses on The Trust Nepal
           </Link>
       {isReportModalOpen && (
         <div
@@ -2180,7 +2180,7 @@ if (loading) {
                   Report This Business
                 </h2>
                 <p className="mt-1 text-sm text-gray-600">
-                  Help us keep TrustNepal accurate and trustworthy.
+                  Help us keep The Trust Nepal accurate and trustworthy.
                 </p>
               </div>
 

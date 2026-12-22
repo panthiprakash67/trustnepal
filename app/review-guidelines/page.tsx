@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useLanguage } from "../components/language-provider";
@@ -84,11 +84,11 @@ const sections = [
     titleNe: "६. आवश्यक जानकारी सुरक्षित राख्नुहोस्",
     body: [
       "Depending on the nature of a review, you may wish to keep relevant supporting information, such as a receipt, order confirmation, ticket, booking record or service communication.",
-      "TrustNepal may request relevant information when clarification is reasonably needed. Do not publish passwords, payment details, identification numbers or other private information in a public review."
+      "The Trust Nepal may request relevant information when clarification is reasonably needed. Do not publish passwords, payment details, identification numbers or other private information in a public review."
     ],
     bodyNe: [
       "समीक्षाको प्रकृतिअनुसार बिल, अर्डर पुष्टि, टिकट, बुकिङ विवरण वा सेवा सम्बन्धी कुराकानीजस्ता आवश्यक आधारभूत जानकारी सुरक्षित राख्नु उपयोगी हुन सक्छ।",
-      "आवश्यक स्पष्टीकरणका लागि TrustNepal ले सान्दर्भिक जानकारी माग्न सक्छ। पासवर्ड, भुक्तानी विवरण, परिचयपत्र नम्बर वा अन्य निजी जानकारी सार्वजनिक समीक्षामा प्रकाशित नगर्नुहोस्।"
+      "आवश्यक स्पष्टीकरणका लागि The Trust Nepal ले सान्दर्भिक जानकारी माग्न सक्छ। पासवर्ड, भुक्तानी विवरण, परिचयपत्र नम्बर वा अन्य निजी जानकारी सार्वजनिक समीक्षामा प्रकाशित नगर्नुहोस्।"
     ]
   },
   {
@@ -116,15 +116,15 @@ const sections = [
     ]
   },
   {
-    title: "9. Read the related TrustNepal policies",
-    titleNe: "९. TrustNepal का सम्बन्धित नीतिहरू पढ्नुहोस्",
+    title: "9. Read the related policies of The Trust Nepal",
+    titleNe: "९. The Trust Nepal का सम्बन्धित नीतिहरू पढ्नुहोस्",
     body: [
-      "These Review Guidelines explain how to write useful, experience-based reviews. They should be read together with the TrustNepal Terms & Conditions and Privacy Policy, which explain the platform's rules and how information is handled.",
-      "By submitting a review, you remain responsible for ensuring that your content follows the applicable TrustNepal policies."
+      "These Review Guidelines explain how to write useful, experience-based reviews. They should be read together with The Trust Nepal Terms & Conditions and Privacy Policy, which explain the platform's rules and how information is handled.",
+      "By submitting a review, you remain responsible for ensuring that your content follows the applicable The Trust Nepal policies."
     ],
     bodyNe: [
-      "यी समीक्षा निर्देशिकाले अनुभवमा आधारित उपयोगी समीक्षा कसरी लेख्ने भन्ने जानकारी दिन्छन्। प्लेटफर्मका नियम तथा व्यक्तिगत जानकारीको व्यवस्थापनबारे उल्लेख गर्ने TrustNepal का नियम तथा सर्तहरू र गोपनीयता नीतिसँगै यी निर्देशिका पढ्नुहोस्।",
-      "समीक्षा पेश गर्दा आफ्नो सामग्री TrustNepal का लागू नीतिहरूअनुसार रहेको सुनिश्चित गर्ने जिम्मेवारी तपाईंको हुन्छ।"
+      "यी समीक्षा निर्देशिकाले अनुभवमा आधारित उपयोगी समीक्षा कसरी लेख्ने भन्ने जानकारी दिन्छन्। प्लेटफर्मका नियम तथा व्यक्तिगत जानकारीको व्यवस्थापनबारे उल्लेख गर्ने The Trust Nepal का नियम तथा सर्तहरू र गोपनीयता नीतिसँगै यी निर्देशिका पढ्नुहोस्।",
+      "समीक्षा पेश गर्दा आफ्नो सामग्री The Trust Nepal का लागू नीतिहरूअनुसार रहेको सुनिश्चित गर्ने जिम्मेवारी तपाईंको हुन्छ।"
     ]
   }
 ];
@@ -152,15 +152,15 @@ export default function ReviewGuidelinesPage() {
       <article className="mx-auto max-w-4xl px-5 py-10 sm:py-14">
         <div className="mb-8 rounded-2xl bg-green-800 px-6 py-8 text-white sm:px-10">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-green-200">
-            {ne ? "TrustNepal का नीतिहरू" : "TrustNepal Policies"}
+            {ne ? "The Trust Nepal का नीतिहरू" : "The Trust Nepal Policies"}
           </p>
           <h1 className="mt-3 text-3xl font-black sm:text-4xl">
             {ne ? "समीक्षा निर्देशिकाहरू" : "Review Guidelines"}
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-green-50">
             {ne
-              ? "TrustNepal मा उपयोगी, निष्पक्ष र आफ्नै वास्तविक अनुभवमा आधारित समीक्षा लेख्न यी निर्देशिकाहरू पालना गर्नुहोस्।"
-              : "Follow these guidelines to write useful, fair reviews based on your own genuine experiences on TrustNepal."}
+              ? "The Trust Nepal मा उपयोगी, निष्पक्ष र आफ्नै वास्तविक अनुभवमा आधारित समीक्षा लेख्न यी निर्देशिकाहरू पालना गर्नुहोस्।"
+              : "Follow these guidelines to write useful, fair reviews based on your own genuine experiences on The Trust Nepal."}
           </p>
           <p className="mt-4 text-xs text-green-200">
             {ne ? "अन्तिम अद्यावधिक: १९ नोभेम्बर २०२६" : "Last updated: 19 November 2026"}
@@ -211,7 +211,7 @@ export default function ReviewGuidelinesPage() {
       </article>
 
       <footer className="border-t border-gray-200 bg-white px-5 py-7 text-center text-xs text-gray-500">
-        © 2026 TrustNepal. {ne ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
+        © 2026 The Trust Nepal. {ne ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
       </footer>
     </main>
   );

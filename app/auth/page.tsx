@@ -438,7 +438,7 @@ const [showPassword, setShowPassword] = useState(false);
     }
 
     if (!termsAccepted) {
-      setError(ne ? "दर्ता पूरा गर्न TrustNepal का नियम तथा सर्तहरू, गोपनीयता नीति र समीक्षा निर्देशिकाहरू स्वीकार गर्नुहोस्।" : "Please agree to the Terms & Conditions, Privacy Policy, and Review Guidelines to complete registration.");
+      setError(ne ? "दर्ता पूरा गर्न The Trust Nepal का नियम तथा सर्तहरू, गोपनीयता नीति र समीक्षा निर्देशिकाहरू स्वीकार गर्नुहोस्।" : "Please agree to the Terms & Conditions, Privacy Policy, and Review Guidelines to complete registration.");
       return;
     }
 
@@ -481,7 +481,7 @@ const [showPassword, setShowPassword] = useState(false);
 
     if (mode === "signup") {
       if (!termsAccepted) {
-        setError(ne ? "खाता बनाउन TrustNepal का नियम तथा सर्तहरू, गोपनीयता नीति र समीक्षा निर्देशिकाहरू स्वीकार गर्नुहोस्।" : "Please agree to the Terms & Conditions, Privacy Policy, and Review Guidelines to create an account.");
+        setError(ne ? "खाता बनाउन The Trust Nepal का नियम तथा सर्तहरू, गोपनीयता नीति र समीक्षा निर्देशिकाहरू स्वीकार गर्नुहोस्।" : "Please agree to the Terms & Conditions, Privacy Policy, and Review Guidelines to create an account.");
         return;
       }
 
@@ -633,7 +633,7 @@ const [showPassword, setShowPassword] = useState(false);
               onClick={() => router.push("/")}
               className="text-3xl font-bold text-blue-700"
             >
-              TrustNepal
+              The Trust Nepal
             </button>
             <p className="mt-2 text-sm text-gray-500">
               Complete your account registration
@@ -645,7 +645,7 @@ const [showPassword, setShowPassword] = useState(false);
           </h1>
           <p className="mb-5 text-sm text-gray-600">
             You are signing in with Google for the first time. Please provide
-            your mobile number to complete your TrustNepal account.
+            your mobile number to complete your account on The Trust Nepal.
           </p>
 
           {error && (
@@ -666,7 +666,7 @@ const [showPassword, setShowPassword] = useState(false);
                 className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-600"
               />
               <span>
-  {ne ? "म TrustNepal का " : "I agree to the "}
+  {ne ? "म The Trust Nepal का " : "I agree to the "}
   <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 hover:underline">
     {ne ? "नियम तथा सर्तहरू" : "Terms & Conditions"}
   </a>
@@ -678,7 +678,7 @@ const [showPassword, setShowPassword] = useState(false);
   <a href="/review-guidelines" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 hover:underline">
     {ne ? "समीक्षा निर्देशिकाहरू" : "Review Guidelines"}
   </a>
-  {ne ? " स्वीकार गर्दछु।" : " of TrustNepal."}
+  {ne ? " स्वीकार गर्दछु।" : " of The Trust Nepal."}
 </span>
             </label>
 
@@ -708,7 +708,7 @@ const [showPassword, setShowPassword] = useState(false);
             onClick={() => router.push("/")}
             className="text-3xl font-bold text-blue-700"
           >
-            TrustNepal
+            The Trust Nepal
           </button>
           <p className="mt-2 text-sm text-gray-500">
             Your trusted community review platform
@@ -957,7 +957,7 @@ const [showPassword, setShowPassword] = useState(false);
                 className="mt-1 h-4 w-4 rounded border-gray-300 text-blue-700 focus:ring-blue-600"
               />
               <span>
-  {ne ? "म TrustNepal का " : "I agree to the "}
+  {ne ? "म The Trust Nepal का " : "I agree to the "}
   <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 hover:underline">
     {ne ? "नियम तथा सर्तहरू" : "Terms & Conditions"}
   </a>
@@ -969,7 +969,7 @@ const [showPassword, setShowPassword] = useState(false);
   <a href="/review-guidelines" target="_blank" rel="noopener noreferrer" className="font-medium text-blue-700 hover:underline">
     {ne ? "समीक्षा निर्देशिकाहरू" : "Review Guidelines"}
   </a>
-  {ne ? " स्वीकार गर्दछु।" : " of TrustNepal."}
+  {ne ? " स्वीकार गर्दछु।" : " of The Trust Nepal."}
 </span>
             </label>
           )}
