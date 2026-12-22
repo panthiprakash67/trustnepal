@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -23,7 +22,6 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const savedLanguage = localStorage.getItem("trustnepal-language");
@@ -31,8 +29,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     if (savedLanguage === "ne" || savedLanguage === "en") {
       setLanguageState(savedLanguage);
     }
-
-    setReady(true);
   }, []);
 
   function setLanguage(nextLanguage: Language) {
@@ -49,7 +45,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       value={{ language, setLanguage, toggleLanguage }}
     >
       <div lang={language} className="contents">
-        {ready ? children : null}
+        {children}
       </div>
     </LanguageContext.Provider>
   );
