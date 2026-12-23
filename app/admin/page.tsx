@@ -405,16 +405,21 @@ export default function AdminPage() {
       return;
     }
 
-    const slug = name
+    const generatedSlug = name
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
+
+    const existingCategory = categories.find(
+      (category) => category.id === editingCategoryId
+    );
+
+    const slug = existingCategory?.slug || generatedSlug;
 
     if (!slug) {
       setError("Please use English letters or numbers in the category name.");
       return;
     }
-
     setSaving(true);
     setMessage("");
     setError("");

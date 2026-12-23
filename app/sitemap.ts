@@ -3,37 +3,23 @@ import type { MetadataRoute } from "next";
 const SITE_URL = "https://thetrustnepal.com";
 
 const staticPages: MetadataRoute.Sitemap = [
-  {
-    url: SITE_URL,
-    changeFrequency: "daily",
-    priority: 1,
-  },
-  {
-    url: `${SITE_URL}/contact`,
-    changeFrequency: "monthly",
-    priority: 0.5,
-  },
-  {
-    url: `${SITE_URL}/disclaimer`,
-    changeFrequency: "yearly",
-    priority: 0.3,
-  },
-  {
-    url: `${SITE_URL}/privacy`,
-    changeFrequency: "yearly",
-    priority: 0.3,
-  },
-  {
-    url: `${SITE_URL}/terms`,
-    changeFrequency: "yearly",
-    priority: 0.3,
-  },
-  {
-    url: `${SITE_URL}/review-guidelines`,
-    changeFrequency: "monthly",
-    priority: 0.5,
-  },
+  { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+  { url: `${SITE_URL}/contact`, changeFrequency: "monthly", priority: 0.5 },
+  { url: `${SITE_URL}/disclaimer`, changeFrequency: "yearly", priority: 0.3 },
+  { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.3 },
+  { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.3 },
+  { url: `${SITE_URL}/review-guidelines`, changeFrequency: "monthly", priority: 0.5 },
 ];
+
+type BusinessRow = {
+  slug?: string | null;
+  category_id?: number | null;
+};
+
+type CategoryRow = {
+  id: number;
+  slug?: string | null;
+};
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -45,31 +31,42 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   try {
-    const endpoint = new URL("/rest/v1/businesses", supabaseUrl);
-    endpoint.searchParams.set("select", "slug");
-    endpoint.searchParams.set("order", "created_at.desc");
+    const businessEndpoint = new URL("/rest/v1/businesses", supabaseUrl);
+    businessEndpoint.searchParams.set("select", "slug,category_id");
+    businessEndpoint.searchParams.set("order", "created_at.desc");
 
-    const response = await fetch(endpoint.toString(), {
-      headers: {
-        apikey: supabaseAnonKey,
-        Authorization: `Bearer ${supabaseAnonKey}`,
-      },
-      next: {
-        revalidate: 3600,
-      },
-    });
+    const categoryEndpoint = new URL("/rest/v1/categories", supabaseUrl);
+    categoryEndpoint.searchParams.set("select", "id,slug");
 
-    if (!response.ok) {
+    const headers = {
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${supabaseAnonKey}`,
+    };
+
+    const [businessResponse, categoryResponse] = await Promise.all([
+      fetch(businessEndpoint.toString(), {
+        headers,
+        next: { revalidate: 3600 },
+      }),
+      fetch(categoryEndpoint.toString(), {
+        headers,
+        next: { revalidate: 3600 },
+      }),
+    ]);
+
+    if (!businessResponse.ok || !categoryResponse.ok) {
       console.error(
-        "Sitemap: Unable to fetch businesses from Supabase.",
-        response.status
+        "Sitemap: Unable to fetch businesses or categories from Supabase.",
+        businessResponse.status,
+        categoryResponse.status
       );
       return staticPages;
     }
 
-    const businesses = (await response.json()) as Array<{
-      slug?: string | null;
-    }>;
+    const businesses =
+      (await businessResponse.json()) as BusinessRow[];
+    const categories =
+      (await categoryResponse.json()) as CategoryRow[];
 
     const businessPages: MetadataRoute.Sitemap = businesses
       .filter(
@@ -83,7 +80,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
       }));
 
-    return [...staticPages, ...businessPages];
+    const populatedCategoryIds = new Set(
+      businesses
+        .filter(
+          (business) =>
+            typeof business.slug === "string" &&
+            business.slug.trim().length > 0 &&
+            typeof business.category_id === "number"
+        )
+        .map((business) => business.category_id as number)
+    );
+
+    const categoryPages: MetadataRoute.Sitemap = categories
+      .filter(
+        (category) =>
+          populatedCategoryIds.has(category.id) &&
+          typeof category.slug === "string" &&
+          category.slug.trim().length > 0
+      )
+      .map((category) => ({
+        url: `${SITE_URL}/category/${encodeURIComponent(category.slug!.trim())}`,
+        changeFrequency: "weekly" as const,
+        priority: 0.7,
+      }));
+
+    return [...staticPages, ...categoryPages, ...businessPages];
   } catch (error) {
     console.error("Sitemap generation failed:", error);
     return staticPages;
