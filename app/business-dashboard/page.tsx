@@ -106,7 +106,7 @@ async function createReviewShareImage(
   reviews: CustomerReview[]
 ): Promise<Blob> {
   const logo = new Image();
-  logo.src = "/the-trust-nepal-logo.svg";
+  logo.src = "/trustnepal-seal.webp";
 
   try {
     await logo.decode();
