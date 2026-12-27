@@ -508,9 +508,9 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
         <div className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 ${showStickySearch ? "py-2" : "py-4"} md:py-4`}>
           <Link href="/" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className={`flex shrink-0 items-center ${showStickySearch ? "gap-1.5" : "gap-2"} md:gap-2`}>
-            <div className={`flex items-center justify-center rounded-xl bg-green-700 ${showStickySearch ? "h-8 w-8" : "h-10 w-10"} md:h-10 md:w-10`}>
+            <div className={`flex items-center justify-center rounded-xl bg-white ${showStickySearch ? "h-8 w-8" : "h-10 w-10"} md:h-10 md:w-10`}>
               <Image
-                src="/the-trust-nepal-logo.svg"
+                src="/trustnepal-seal.webp"
                 alt="The Trust Nepal"
                 width={40}
                 height={40}
