@@ -1213,20 +1213,20 @@ if (loading) {
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4">
           <Link href="/" className="flex shrink-0 items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white">
               <Image
-                src="/the-trust-nepal-logo.svg"
+                src="/the-trust-nepal-official.webp"
                 alt="The Trust Nepal"
                 width={40}
                 height={40}
                 priority
-                className="h-full w-full rounded-xl object-contain"
+                className="h-full w-full rounded-full object-contain"
               />
             </div>
 
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">
-                The Trust <span className="text-green-700">Nepal</span>
+              <h1 className="text-2xl font-extrabold tracking-tight">
+                <span className="text-[#003893]">THE </span><span className="text-[#DC143C]">TRUST </span><span className="text-[#003893]">NEPAL</span>
               </h1>
               <p className="text-[10px] font-semibold tracking-widest text-gray-400">
                 NEPAL'S REVIEW PLATFORM

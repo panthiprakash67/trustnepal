@@ -174,8 +174,8 @@ export default function ProfilePage() {
     <main className="min-h-screen bg-gray-50">
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
-          <Link href="/" className="text-2xl font-extrabold text-green-700">
-            The Trust Nepal
+          <Link href="/" className="text-2xl font-extrabold">
+            <span className="text-[#003893]">THE </span><span className="text-[#DC143C]">TRUST </span><span className="text-[#003893]">NEPAL</span>
           </Link>
 
           <Link

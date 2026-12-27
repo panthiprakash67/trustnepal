@@ -106,7 +106,7 @@ async function createReviewShareImage(
   reviews: CustomerReview[]
 ): Promise<Blob> {
   const logo = new Image();
-  logo.src = "/the-trust-nepal-logo.svg";
+  logo.src = "/the-trust-nepal-official.webp";
 
   try {
     await logo.decode();
@@ -1122,8 +1122,8 @@ export default function BusinessDashboardPage() {
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5">
           <div>
-            <Link href="/" className="text-xl font-bold text-blue-700">
-              The Trust Nepal
+            <Link href="/" className="text-xl font-bold">
+              <span className="text-[#003893]">THE </span><span className="text-[#DC143C]">TRUST </span><span className="text-[#003893]">NEPAL</span>
             </Link>
             <p className="mt-1 text-sm text-gray-500">Business Dashboard</p>
           </div>

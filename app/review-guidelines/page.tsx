@@ -138,7 +138,7 @@ export default function ReviewGuidelinesPage() {
       <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-5">
           <Link href="/" className="text-2xl font-extrabold tracking-tight">
-            Trust<span className="text-green-700">Nepal</span>
+            <span className="text-[#003893]">THE </span><span className="text-[#DC143C]">TRUST </span><span className="text-[#003893]">NEPAL</span>
           </Link>
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
@@ -211,7 +211,7 @@ export default function ReviewGuidelinesPage() {
       </article>
 
       <footer className="border-t border-gray-200 bg-white px-5 py-7 text-center text-xs text-gray-500">
-        © 2026 The Trust Nepal. {ne ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
+        © 2026 <span className="text-[#003893]">THE </span><span className="text-[#DC143C]">TRUST </span><span className="text-[#003893]">NEPAL</span>. {ne ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
       </footer>
     </main>
   );
