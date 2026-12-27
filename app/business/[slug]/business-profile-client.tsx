@@ -1215,7 +1215,7 @@ if (loading) {
           <Link href="/" className="flex shrink-0 items-center gap-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700">
               <Image
-                src="/the-trust-nepal-logo.svg"
+                src="/trustnepal-seal.webp"
                 alt="The Trust Nepal"
                 width={40}
                 height={40}
