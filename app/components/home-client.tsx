@@ -681,7 +681,7 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
             {String.fromCodePoint(0x1F1F3, 0x1F1F5)} {t.madeForNepal}
           </div>
 
-          <h2 className="mx-auto max-w-3xl text-xl font-black leading-tight tracking-tight text-gray-900 sm:text-3xl md:text-5xl lg:text-6xl">
+          <h2 className="mx-auto max-w-full whitespace-normal md:whitespace-nowrap text-xl font-black leading-tight tracking-tight text-gray-900 sm:text-3xl md:text-5xl lg:text-6xl">
             {t.heroFirst}{" "}
             <span className="text-green-700">{t.heroSecond}</span>
           </h2>
