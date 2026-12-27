@@ -506,9 +506,9 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
     <main className="min-h-screen bg-white text-gray-900">
       {/* HEADER */}
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 backdrop-blur">
-        <div className={`mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 ${showStickySearch ? "py-2" : "py-4"} md:py-4`}>
+        <div className={`mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 md:gap-3 md:px-5 ${showStickySearch ? "py-2" : "py-4"} md:py-4`}>
           <Link href="/" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className={`flex shrink-0 items-center ${showStickySearch ? "gap-1.5" : "gap-2"} md:gap-2`}>
-            <div className={`flex items-center justify-center rounded-full bg-white ${showStickySearch ? "h-8 w-8" : "h-10 w-10"} md:h-10 md:w-10`}>
+            <div className={`flex items-center justify-center rounded-full bg-white h-8 w-8 md:h-10 md:w-10`}>
               <Image
                 src="/the-trust-nepal-official.webp"
                 alt="The Trust Nepal"
@@ -520,7 +520,7 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
             </div>
 
             <div>
-              <h1 className={`font-extrabold tracking-tight ${showStickySearch ? "text-xl" : "text-2xl"} md:text-2xl`}>
+              <h1 className={`font-extrabold tracking-tight ${showStickySearch ? "text-base sm:text-lg" : "text-lg sm:text-xl"} md:text-2xl`}>
                 <span className="text-[#003893]">THE </span><span className="text-[#DC143C]">TRUST </span><span className="text-[#003893]">NEPAL</span>
               </h1>
               <p className={`text-[10px] font-semibold tracking-widest text-gray-400 ${showStickySearch ? "hidden md:block" : ""}`}>
@@ -681,7 +681,7 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
             {String.fromCodePoint(0x1F1F3, 0x1F1F5)} {t.madeForNepal}
           </div>
 
-          <h2 className="mx-auto max-w-full whitespace-nowrap text-2xl font-black leading-tight tracking-tight text-gray-900 sm:text-3xl md:text-5xl lg:text-6xl">
+          <h2 className="mx-auto max-w-3xl text-xl font-black leading-tight tracking-tight text-gray-900 sm:text-3xl md:text-5xl lg:text-6xl">
             {t.heroFirst}{" "}
             <span className="text-green-700">{t.heroSecond}</span>
           </h2>
