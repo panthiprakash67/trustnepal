@@ -16,7 +16,7 @@ const organizationJsonLd = {
   url: SITE_URL,
   logo: {
     "@type": "ImageObject",
-    url: `${SITE_URL}/the-trust-nepal-logo.svg`,
+    url: `${SITE_URL}/trustnepal-seal.webp`,
   },
 };
 
@@ -68,9 +68,9 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/the-trust-nepal-logo.svg",
-    shortcut: "/the-trust-nepal-logo.svg",
-    apple: "/the-trust-nepal-logo.svg",
+    icon: "/trustnepal-seal.webp",
+    shortcut: "/trustnepal-seal.webp",
+    apple: "/trustnepal-seal.webp",
   },
 };
 
