@@ -112,6 +112,7 @@ export default function BusinessDashboardPage() {
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [qrLoading, setQrLoading] = useState(false);
   const [qrMessage, setQrMessage] = useState("");
+  const [qrCategoryName, setQrCategoryName] = useState("business");
 
   const [activeTab, setActiveTab] = useState<
     "Customer Reviews" | "Review Replies" | "Branch Management" | "Business Analytics" | "Team Management"
@@ -732,6 +733,10 @@ export default function BusinessDashboardPage() {
     setQrLoading(true); setQrMessage("");
     try {
       const url = "https://thetrustnepal.com/business/" + encodeURIComponent(selectedBusiness.slug);
+      const { data: businessData, error: businessError } = await supabase.from("businesses").select("categories(name, slug)").eq("id", selectedBusiness.id).single();
+      if (businessError) throw businessError;
+      const category = Array.isArray(businessData?.categories) ? businessData.categories[0] : businessData?.categories;
+      setQrCategoryName(category?.slug || category?.name || "business");
       const data = await QRCode.toDataURL(url, { width: 700, margin: 3, errorCorrectionLevel: "H", color: { dark: "#000000", light: "#FFFFFF" } });
       setQrDataUrl(data);
     } catch (err) { setQrMessage(err instanceof Error ? err.message : "Unable to generate QR code."); }
@@ -741,7 +746,7 @@ export default function BusinessDashboardPage() {
   async function downloadSelectedBusinessQr() {
     if (!selectedBusiness || !qrDataUrl) return;
     try {
-      const blob = await createQrPosterBlob(qrDataUrl, selectedBusiness.name, "business");
+      const blob = await createQrPosterBlob(qrDataUrl, selectedBusiness.name, qrCategoryName);
       const url = URL.createObjectURL(blob); const link = document.createElement("a");
       link.href = url; link.download = selectedBusiness.slug + "-the-trust-nepal-qr-poster.png";
       document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
