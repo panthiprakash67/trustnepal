@@ -853,6 +853,8 @@ export default function BusinessDashboardPage() {
                 value={selectedId ?? ""}
                 onChange={(event) => {
                   setSelectedId(Number(event.target.value));
+                  setQrDataUrl("");
+                  setQrMessage("");
                   setActiveTab("Customer Reviews");
                 }}
                 className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 sm:max-w-lg"
