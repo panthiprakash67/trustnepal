@@ -981,13 +981,13 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
                   aria-label={`View ${item.name} business profile`}
                   className="group block rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-green-200 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
                 >
-                  {(item.categoryName === "Books" || item.categoryName === "Movies") ? (
+                  {(item.categoryName === "Books" || item.categoryName === "Movies" || item.categoryName === "Products") ? (
                     <>
                       {item.image_url && (
                         <div className="mb-4 flex h-52 items-center justify-center overflow-hidden rounded-xl bg-gray-50">
                           <img
                             src={item.image_url}
-                            alt={item.categoryName === "Books" ? `${item.name} book cover` : `${item.name} movie poster`}
+                            alt={item.categoryName === "Books" ? `${item.name} book cover` : item.categoryName === "Movies" ? `${item.name} movie poster` : `${item.name} product image`}
                             className="h-full w-full object-contain"
                           />
                         </div>

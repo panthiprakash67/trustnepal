@@ -36,6 +36,14 @@ export type Business = {
   release_year: number | null;
   duration: string | null;
   production_company: string | null;
+  brand: string | null;
+  product_type: string | null;
+  model_variant: string | null;
+  specifications: string | null;
+  manufacturer: string | null;
+  warranty_expiry: string | null;
+  price: number | null;
+  country_of_origin: string | null;
   image_url: string | null;
   logo_url: string | null;
   cover_image_url: string | null;
@@ -898,7 +906,7 @@ setContactInfoHeight(height);
           const { data, error: businessError } = await supabase
             .from("businesses")
             .select(
-              "id, name, slug, category_id, description, location, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, logo_url, cover_image_url, is_verified, is_multi_branch, latitude, longitude, google_maps_url"
+              "id, name, slug, category_id, description, location, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, brand, product_type, model_variant, specifications, manufacturer, warranty_expiry, price, country_of_origin, image_url, logo_url, cover_image_url, is_verified, is_multi_branch, latitude, longitude, google_maps_url"
             )
             .eq("slug", slug)
             .maybeSingle();
@@ -1371,7 +1379,7 @@ if (loading) {
               )}
             </div>
           </div>
-          {business.categoryName !== "Books" && business.categoryName !== "Movies" && (business.cover_image_url || business.logo_url) && (
+          {business.categoryName !== "Books" && business.categoryName !== "Movies" && business.categoryName !== "Products" && (business.cover_image_url || business.logo_url) && (
             <div className="relative mb-7 h-44 overflow-hidden rounded-xl bg-gradient-to-br from-green-50 to-gray-100 md:h-56">
               {business.cover_image_url && (
                 <button
@@ -1420,7 +1428,7 @@ if (loading) {
           )}
           {(business.categoryName === "Books" ||
             business.categoryName === "Movies" ||
-            (!business.cover_image_url && !business.logo_url)) && (
+            (business.categoryName === "Products" || (!business.cover_image_url && !business.logo_url))) && (
             <span className="inline-block rounded-full bg-green-50 px-4 py-2 text-sm font-semibold text-green-700">
               {business.categoryName}
             </span>
@@ -1542,13 +1550,74 @@ if (loading) {
               )}
             </div>
           )}
-          {business.categoryName !== "Books" && business.categoryName !== "Movies" && business.location && (
+          {business.categoryName === "Products" && (
+            <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-5">
+              <div className={`grid grid-cols-1 gap-6 ${business.image_url ? "md:grid-cols-[220px_1fr]" : ""}`}>
+                {business.image_url && (
+                  <div className="flex justify-center">
+                    <img
+                      src={business.image_url}
+                      alt={`${business.name} product image`}
+                      className="max-h-[340px] w-full max-w-[220px] rounded-lg object-contain shadow-sm"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <h2 className="text-xl font-bold text-gray-900">
+                    Product Details
+                  </h2>
+
+                  <div className="mt-4 space-y-3 text-gray-700">
+                    {business.brand && <p><span className="font-semibold">Brand: </span>{business.brand}</p>}
+                    {business.product_type && <p><span className="font-semibold">Product Type: </span>{business.product_type}</p>}
+                    {business.model_variant && <p><span className="font-semibold">Model/Variant: </span>{business.model_variant}</p>}
+                    {business.specifications && <p className="whitespace-pre-wrap"><span className="font-semibold">Specifications: </span>{business.specifications}</p>}
+                    {business.manufacturer && <p><span className="font-semibold">Manufacturer: </span>{business.manufacturer}</p>}
+                    {business.warranty_expiry && <p><span className="font-semibold">Warranty/Expiry: </span>{business.warranty_expiry}</p>}
+                    {business.price !== null && business.price !== undefined && (
+                      <p>
+                        <span className="font-semibold">Price: </span>
+                        Rs. {Number(business.price).toLocaleString("en-IN")}
+                      </p>
+                    )}
+                    {business.country_of_origin && <p><span className="font-semibold">Country of Origin: </span>{business.country_of_origin}</p>}
+                    {business.website && (
+                      <p>
+                        <span className="font-semibold">Official Website: </span>
+                        <a
+                          href={business.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-green-700 hover:underline"
+                        >
+                          Visit Official Website
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {business.description && (
+                <div className="mt-6 border-t border-gray-200 pt-5">
+                  <h3 className="text-lg font-bold text-gray-900">
+                    About This Product
+                  </h3>
+                  <p className="mt-3 whitespace-pre-wrap leading-7 text-gray-600">
+                    {business.description}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+          {business.categoryName !== "Books" && business.categoryName !== "Movies" && business.categoryName !== "Products" && business.location && (
             <p className="mt-3 text-gray-600">
               <MapPin size={16} className="inline mr-1" /> {business.location}
             </p>
           )}
 
-          {business.categoryName !== "Books" && business.categoryName !== "Movies" && (business.description ||
+          {business.categoryName !== "Books" && business.categoryName !== "Movies" && business.categoryName !== "Products" && (business.description ||
             business.email ||
             business.phone ||
             business.website ||

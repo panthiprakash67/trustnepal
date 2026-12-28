@@ -55,7 +55,7 @@ async function getBusinessMetadataData(slug: string) {
 
     const { data: business, error } = await supabase
       .from("businesses")
-      .select("id, name, slug, is_multi_branch, category_id, description, location, google_maps_url, latitude, longitude, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, logo_url, cover_image_url, is_verified")
+      .select("id, name, slug, is_multi_branch, category_id, description, location, google_maps_url, latitude, longitude, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, brand, product_type, model_variant, specifications, manufacturer, warranty_expiry, price, country_of_origin, image_url, logo_url, cover_image_url, is_verified")
       .eq("slug", slug)
       .maybeSingle();
 
