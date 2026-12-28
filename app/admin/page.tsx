@@ -1221,7 +1221,30 @@ export default function AdminPage() {
 
       ctx.fillStyle = dark;
       ctx.font = "bold 28px Arial";
-      ctx.fillText("Scan to visit and review this company", 600, footerY);
+      const qrCategory = categories.find(
+        (category) => category.id === qrCompany.category_id
+      );
+      const categoryKey = (qrCategory?.slug || qrCategory?.name || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+
+      const reviewTargetByCategory: Record<string, string> = {
+        books: "book",
+        movies: "movie",
+        products: "product",
+        restaurants: "restaurant",
+        hotels: "hotel",
+        finance: "financial service provider",
+        education: "educational institution",
+        health: "healthcare provider",
+        "internet-broadband": "internet service provider",
+        services: "service provider",
+      };
+
+      const reviewTarget = reviewTargetByCategory[categoryKey] ?? "business";
+
+      ctx.fillText(`Scan to visit and review this ${reviewTarget}`, 600, footerY);
 
       ctx.fillStyle = muted;
       ctx.font = "23px Arial";
