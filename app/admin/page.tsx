@@ -65,6 +65,14 @@ type Business = {
   youtube_url: string | null;
   email: string | null;
   phone: string | null;
+  brand: string | null;
+  product_type: string | null;
+  model_variant: string | null;
+  specifications: string | null;
+  manufacturer: string | null;
+  warranty_expiry: string | null;
+  price: number | null;
+  country_of_origin: string | null;
   author: string | null;
   publisher: string | null;
   genre: string | null;
@@ -261,6 +269,15 @@ export default function AdminPage() {
   const [duration, setDuration] = useState("");
   const [productionCompany, setProductionCompany] = useState("");
 
+  const [brand, setBrand] = useState("");
+  const [productType, setProductType] = useState("");
+  const [modelVariant, setModelVariant] = useState("");
+  const [specifications, setSpecifications] = useState("");
+  const [manufacturer, setManufacturer] = useState("");
+  const [warrantyExpiry, setWarrantyExpiry] = useState("");
+  const [price, setPrice] = useState("");
+  const [countryOfOrigin, setCountryOfOrigin] = useState("");
+
   const [catalogImageFile, setCatalogImageFile] = useState<File | null>(null);
   const [catalogImagePreview, setCatalogImagePreview] = useState("");
 
@@ -275,7 +292,9 @@ export default function AdminPage() {
 
   const isBookCategory = selectedCategory?.slug === "books";
   const isMovieCategory = selectedCategory?.slug === "movies";
+  const isProductCategory = selectedCategory?.slug === "products";
   const isCatalogCategory = isBookCategory || isMovieCategory;
+  const usesCatalogImage = isCatalogCategory || isProductCategory;
 
   const [editingId, setEditingId] = useState<number | null>(null);
 
@@ -466,7 +485,7 @@ export default function AdminPage() {
   async function loadBusinesses() {
     const { data, error } = await supabase
       .from("businesses")
-      .select("id, name, slug, category_id, description, location, google_maps_url, latitude, longitude, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, logo_url, cover_image_url, is_multi_branch")
+      .select("id, name, slug, category_id, description, location, google_maps_url, latitude, longitude, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, brand, product_type, model_variant, specifications, manufacturer, warranty_expiry, price, country_of_origin, image_url, logo_url, cover_image_url, is_multi_branch")
       .order("created_at", { ascending: false });
 
     if (error) throw error;
@@ -982,6 +1001,16 @@ export default function AdminPage() {
     setReleaseYear("");
     setDuration("");
     setProductionCompany("");
+
+    setBrand("");
+    setProductType("");
+    setModelVariant("");
+    setSpecifications("");
+    setManufacturer("");
+    setWarrantyExpiry("");
+    setPrice("");
+    setCountryOfOrigin("");
+
     setCatalogImageFile(null);
     setCatalogImagePreview("");
 
@@ -1028,6 +1057,16 @@ export default function AdminPage() {
     setReleaseYear(company.release_year?.toString() ?? "");
     setDuration(company.duration ?? "");
     setProductionCompany(company.production_company ?? "");
+
+    setBrand(company.brand ?? "");
+    setProductType(company.product_type ?? "");
+    setModelVariant(company.model_variant ?? "");
+    setSpecifications(company.specifications ?? "");
+    setManufacturer(company.manufacturer ?? "");
+    setWarrantyExpiry(company.warranty_expiry ?? "");
+    setPrice(company.price?.toString() ?? "");
+    setCountryOfOrigin(company.country_of_origin ?? "");
+
     setCatalogImageFile(null);
     setCatalogImagePreview(company.image_url ?? "");
 
@@ -1225,11 +1264,19 @@ export default function AdminPage() {
         throw new Error("Book author is required.");
       }
 
+      if (isProductCategory && price.trim() !== "") {
+        const parsedPrice = Number(price);
+
+        if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+          throw new Error("Please enter a valid non-negative product price.");
+        }
+      }
+
       let imageUrl = catalogImagePreview.startsWith("http")
         ? catalogImagePreview
         : null;
 
-      if (catalogImageFile && isCatalogCategory) {
+      if (catalogImageFile && usesCatalogImage) {
         const extension =
           catalogImageFile.type === "image/jpeg" ? "jpg" :
           catalogImageFile.type === "image/png" ? "png" : "webp";
@@ -1253,15 +1300,15 @@ export default function AdminPage() {
         imageUrl = publicUrlData.publicUrl;
       }
 
-      let logoUrl = !isCatalogCategory && logoPreview.startsWith("http")
+      let logoUrl = !usesCatalogImage && logoPreview.startsWith("http")
         ? logoPreview
         : null;
 
-      let coverImageUrl = !isCatalogCategory && coverImagePreview.startsWith("http")
+      let coverImageUrl = !usesCatalogImage && coverImagePreview.startsWith("http")
         ? coverImagePreview
         : null;
 
-      if (!isCatalogCategory && logoFile) {
+      if (!usesCatalogImage && logoFile) {
         const extension =
           logoFile.type === "image/jpeg" ? "jpg" :
           logoFile.type === "image/png" ? "png" : "webp";
@@ -1285,7 +1332,7 @@ export default function AdminPage() {
         logoUrl = publicUrlData.publicUrl;
       }
 
-      if (!isCatalogCategory && coverImageFile) {
+      if (!usesCatalogImage && coverImageFile) {
         const extension =
           coverImageFile.type === "image/jpeg" ? "jpg" :
           coverImageFile.type === "image/png" ? "png" : "webp";
@@ -1350,19 +1397,28 @@ export default function AdminPage() {
         slug: createSlug(companyName),
         category_id: Number(categoryId),
         description: description.trim() || null,
-        is_multi_branch: isCatalogCategory ? false : isMultiBranch,
+        is_multi_branch: isCatalogCategory || isProductCategory ? false : isMultiBranch,
 
-        location: isCatalogCategory ? null : location.trim() || null,
-        google_maps_url: isCatalogCategory ? null : companyGoogleMapsUrl.trim() || null,
-        latitude: isCatalogCategory ? null : companyLatitude,
-        longitude: isCatalogCategory ? null : companyLongitude,
-        website: isCatalogCategory ? null : website.trim() || null,
-        facebook_url: isCatalogCategory ? null : validateSocialUrl(facebookUrl, "Facebook"),
-        instagram_url: isCatalogCategory ? null : validateSocialUrl(instagramUrl, "Instagram"),
-        tiktok_url: isCatalogCategory ? null : validateSocialUrl(tiktokUrl, "TikTok"),
-        youtube_url: isCatalogCategory ? null : validateSocialUrl(youtubeUrl, "YouTube"),
-        email: isCatalogCategory ? null : companyEmail.trim() || null,
-        phone: isCatalogCategory ? null : companyPhone.trim() || null,
+        location: isCatalogCategory || isProductCategory ? null : location.trim() || null,
+        google_maps_url: isCatalogCategory || isProductCategory ? null : companyGoogleMapsUrl.trim() || null,
+        latitude: isCatalogCategory || isProductCategory ? null : companyLatitude,
+        longitude: isCatalogCategory || isProductCategory ? null : companyLongitude,
+        website: isProductCategory ? website.trim() || null : isCatalogCategory ? null : website.trim() || null,
+        facebook_url: isCatalogCategory || isProductCategory ? null : validateSocialUrl(facebookUrl, "Facebook"),
+        instagram_url: isCatalogCategory || isProductCategory ? null : validateSocialUrl(instagramUrl, "Instagram"),
+        tiktok_url: isCatalogCategory || isProductCategory ? null : validateSocialUrl(tiktokUrl, "TikTok"),
+        youtube_url: isCatalogCategory || isProductCategory ? null : validateSocialUrl(youtubeUrl, "YouTube"),
+        email: isCatalogCategory || isProductCategory ? null : companyEmail.trim() || null,
+        phone: isCatalogCategory || isProductCategory ? null : companyPhone.trim() || null,
+
+        brand: isProductCategory ? brand.trim() || null : null,
+        product_type: isProductCategory ? productType.trim() || null : null,
+        model_variant: isProductCategory ? modelVariant.trim() || null : null,
+        specifications: isProductCategory ? specifications.trim() || null : null,
+        manufacturer: isProductCategory ? manufacturer.trim() || null : null,
+        warranty_expiry: isProductCategory ? warrantyExpiry.trim() || null : null,
+        price: isProductCategory && price.trim() !== "" ? Number(price) : null,
+        country_of_origin: isProductCategory ? countryOfOrigin.trim() || null : null,
 
         author: isBookCategory ? author.trim() || null : null,
         publisher: isBookCategory ? publisher.trim() || null : null,
@@ -1380,9 +1436,9 @@ export default function AdminPage() {
         production_company: isMovieCategory
           ? productionCompany.trim() || null : null,
 
-        image_url: isCatalogCategory ? imageUrl : null,
-        logo_url: isCatalogCategory ? null : logoUrl,
-        cover_image_url: isCatalogCategory ? null : coverImageUrl,
+        image_url: usesCatalogImage ? imageUrl : null,
+        logo_url: usesCatalogImage ? null : logoUrl,
+        cover_image_url: usesCatalogImage ? null : coverImageUrl,
       };
 
       let savedBusinessId = editingId;
@@ -1398,6 +1454,7 @@ export default function AdminPage() {
         setMessage(
           isBookCategory ? "Book updated successfully!" :
           isMovieCategory ? "Movie updated successfully!" :
+          isProductCategory ? "Product updated successfully!" :
           "Company updated successfully!"
         );
       } else {
@@ -1415,11 +1472,12 @@ export default function AdminPage() {
         setMessage(
           isBookCategory ? "New book added successfully!" :
           isMovieCategory ? "New movie added successfully!" :
+          isProductCategory ? "New product added successfully!" :
           "New company added successfully! You can now add locations."
         );
       }
 
-      if (isCatalogCategory) {
+      if (isCatalogCategory || isProductCategory) {
         resetCompanyForm();
       } else if (isMultiBranch && savedBusinessId !== null) {
         await loadBusinessLocations(savedBusinessId);
@@ -3023,7 +3081,7 @@ export default function AdminPage() {
     ? editingId !== null ? "Edit Book" : "Add New Book"
     : isMovieCategory
       ? editingId !== null ? "Edit Movie" : "Add New Movie"
-      : editingId !== null ? "Edit Company" : "Add New Company"}
+      : isProductCategory ? editingId !== null ? "Edit Product" : "Add New Product" : editingId !== null ? "Edit Company" : "Add New Company"}
 </h2>
 
 <form onSubmit={saveCompany} className="mt-5 space-y-4">
@@ -3048,18 +3106,18 @@ export default function AdminPage() {
 
   <div>
     <label className="mb-2 block text-sm font-semibold text-gray-700">
-      {isBookCategory ? "Book Title *" : isMovieCategory ? "Movie Title *" : "Company Name *"}
+      {isBookCategory ? "Book Title *" : isMovieCategory ? "Movie Title *" : isProductCategory ? "Product Name *" : "Company Name *"}
     </label>
     <input
       value={companyName}
       onChange={(e) => setCompanyName(e.target.value)}
       required
-      placeholder={isBookCategory ? "Enter book title" : isMovieCategory ? "Enter movie title" : "Enter company name"}
+      placeholder={isBookCategory ? "Enter book title" : isMovieCategory ? "Enter movie title" : isProductCategory ? "Enter product name" : "Enter company name"}
       className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
     />
   </div>
 
-  {!isCatalogCategory && (
+  {!isCatalogCategory && !isProductCategory && (
     <div>
       <label className="mb-2 block text-sm font-semibold text-gray-700">
         Business Type *
@@ -3078,7 +3136,7 @@ export default function AdminPage() {
     </div>
   )}
 
-  {!isCatalogCategory && isMultiBranch && (
+  {!isCatalogCategory && !isProductCategory && isMultiBranch && (
     <div className="rounded-xl border border-green-200 bg-green-50 p-5 sm:col-span-2">
       <h3 className="text-lg font-bold text-gray-900">
         Location Management
@@ -3241,6 +3299,146 @@ export default function AdminPage() {
       className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
     />
   </div>
+
+  {isProductCategory && (
+    <>
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Brand
+        </label>
+        <input
+          value={brand}
+          onChange={(e) => setBrand(e.target.value)}
+          placeholder="Enter brand name"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Product Type
+        </label>
+        <input
+          value={productType}
+          onChange={(e) => setProductType(e.target.value)}
+          placeholder="e.g. Mobile Phone, Laptop, Television"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Model / Variant
+        </label>
+        <input
+          value={modelVariant}
+          onChange={(e) => setModelVariant(e.target.value)}
+          placeholder="Enter model or variant"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+      </div>
+
+      <div className="sm:col-span-2">
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Specifications
+        </label>
+        <textarea
+          value={specifications}
+          onChange={(e) => setSpecifications(e.target.value)}
+          rows={3}
+          placeholder="Enter product specifications"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Manufacturer
+        </label>
+        <input
+          value={manufacturer}
+          onChange={(e) => setManufacturer(e.target.value)}
+          placeholder="Enter manufacturer"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Warranty / Expiry
+        </label>
+        <input
+          value={warrantyExpiry}
+          onChange={(e) => setWarrantyExpiry(e.target.value)}
+          placeholder="e.g. 1 Year Warranty"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Price
+        </label>
+        <input
+          type="number"
+          min="0"
+          step="0.01"
+          value={price}
+          onChange={(e) => setPrice(e.target.value)}
+          placeholder="Enter price (optional)"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Country of Origin
+        </label>
+        <input
+          value={countryOfOrigin}
+          onChange={(e) => setCountryOfOrigin(e.target.value)}
+          placeholder="e.g. Nepal, China, India"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Product Image
+        </label>
+        <input
+          key={catalogImagePreview || "catalog-image"}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleCatalogImageChange}
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+        <p className="mt-1 text-xs text-gray-500">
+          JPG, PNG or WEBP. Maximum file size: 2 MB.
+        </p>
+        {catalogImagePreview && (
+          <img
+            src={catalogImagePreview}
+            alt="Product image preview"
+            className="mt-3 h-40 rounded-lg border object-contain"
+          />
+        )}
+      </div>
+
+      <div>
+        <label className="mb-2 block text-sm font-semibold text-gray-700">
+          Official Website
+        </label>
+        <input
+          type="url"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          placeholder="https://example.com"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900"
+        />
+      </div>
+    </>
+  )}
 
   {isBookCategory && (
     <>
@@ -3413,7 +3611,7 @@ export default function AdminPage() {
     </>
   )}
 
-  {!isCatalogCategory && (
+  {!usesCatalogImage && (
     <>
       <div className="sm:col-span-2 grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
@@ -3627,8 +3825,8 @@ export default function AdminPage() {
                     {saving
                       ? "Saving..."
                       : editingId !== null
-                      ? "Update Company"
-                      : "Add Company"}
+                      ? isProductCategory ? "Update Product" : isBookCategory ? "Update Book" : isMovieCategory ? "Update Movie" : "Update Company"
+                      : isProductCategory ? "Add Product" : isBookCategory ? "Add Book" : isMovieCategory ? "Add Movie" : "Add Company"}
                   </button>
 
                   {editingId !== null && (
