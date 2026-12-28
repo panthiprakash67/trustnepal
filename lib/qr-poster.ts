@@ -1,7 +1,6 @@
 export async function createQrPosterBlob(
   qrDataUrl: string,
   companyName: string,
-  companySlug: string,
   categoryName: string
 ): Promise<Blob> {
   if (!qrDataUrl) throw new Error("Generate the QR code first.");
