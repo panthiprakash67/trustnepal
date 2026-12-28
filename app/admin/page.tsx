@@ -11,6 +11,7 @@ import BusinessRequestsPanel from "./business-requests-panel";
 import BusinessRepliesPanel from "./business-replies-panel";
 import BranchLocationFields from "../../components/business/BranchLocationFields";
 import { createReviewShareImage, type CustomerReview } from "../../lib/review-share-image";
+import { createQrPosterBlob } from "../../lib/qr-poster";
 
 
 function extractGoogleMapsCoordinates(url: string): { latitude: number; longitude: number } | null {
@@ -1113,166 +1114,34 @@ export default function AdminPage() {
 
   async function downloadCompanyQr() {
     if (!qrDataUrl || !qrCompany) return;
-
     try {
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-
-      if (!ctx) {
-        throw new Error("Unable to create QR poster.");
-      }
-
-      const width = 1200;
-      const height = 1800;
-
-      canvas.width = width;
-      canvas.height = height;
-
-      const green = "#087A45";
-      const dark = "#17251D";
-      const muted = "#52635A";
-
-      ctx.fillStyle = "#F5F9F6";
-      ctx.fillRect(0, 0, width, height);
-
-      // The Trust Nepal header
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.roundRect(42, 42, 1116, 273, 32);
-      ctx.fill();
-
-      ctx.fillStyle = green;
-      ctx.fillRect(42, 42, 1116, 23);
-
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      ctx.fillStyle = green;
-      ctx.font = "bold 82px Arial";
-      ctx.fillText("The Trust Nepal", 600, 125);
-
-      ctx.fillStyle = muted;
-      ctx.font = "31px Arial";
-      ctx.fillText("Nepal's Trusted Review Platform.", 600, 205);
-
-      ctx.fillStyle = dark;
-      ctx.font = "bold 23px Arial";
-      ctx.fillText("REAL EXPERIENCES. TRUSTED DECISIONS.", 600, 270);
-
-      // Scan heading
-      ctx.fillStyle = green;
-      ctx.font = "bold 34px Arial";
-      ctx.fillText("SCAN TO REVIEW", 600, 365);
-
-      // Company name with automatic wrapping
-      const companyName = qrCompany.name || "Company";
-      const companyFont = "bold 40px Arial";
-      ctx.font = companyFont;
-
-      const words = companyName.split(/\s+/);
-      const lines = [];
-      let currentLine = "";
-
-      for (const word of words) {
-        const testLine = currentLine ? currentLine + " " + word : word;
-
-        if (ctx.measureText(testLine).width <= 1080) {
-          currentLine = testLine;
-        } else {
-          if (currentLine) lines.push(currentLine);
-          currentLine = word;
-        }
-      }
-
-      if (currentLine) lines.push(currentLine);
-
-      let companyY = 435;
-      ctx.fillStyle = dark;
-      ctx.font = companyFont;
-
-      for (const line of lines) {
-        ctx.fillText(line, 600, companyY);
-        companyY += 54;
-      }
-
-      // Load the original QR image without changing its destination
-      const qrImage = new Image();
-
-      await new Promise((resolve, reject) => {
-        qrImage.onload = resolve;
-        qrImage.onerror = () => reject(new Error("Unable to load QR image."));
-        qrImage.src = qrDataUrl;
-      });
-
-      // Large QR with a clear white quiet zone
-      const qrSize = 820;
-      const panelTop = companyY + 20;
-      const panelBottom = panelTop + qrSize + 52;
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.strokeStyle = "#DCE8E0";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(145, panelTop, 910, qrSize + 52, 30);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(qrImage, 190, panelTop + 26, qrSize, qrSize);
-      ctx.imageSmoothingEnabled = true;
-
-      // Poster message
-      const footerY = panelBottom + 38;
-
-      ctx.fillStyle = dark;
-      ctx.font = "bold 28px Arial";
-      const qrCategory = categories.find(
-        (category) => category.id === qrCompany.category_id
-      );
-      const categoryKey = (qrCategory?.slug || qrCategory?.name || "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-
-      const reviewTargetByCategory: Record<string, string> = {
-        books: "book",
-        movies: "movie",
-        products: "product",
-        restaurants: "restaurant",
-        hotels: "hotel",
-        finance: "financial service provider",
-        education: "educational institution",
-        health: "healthcare provider",
-        "internet-broadband": "internet service provider",
-        services: "service provider",
-      };
-
-      const reviewTarget = reviewTargetByCategory[categoryKey] ?? "business";
-
-      ctx.fillText(`Scan to visit and review this ${reviewTarget}`, 600, footerY);
-
-      ctx.fillStyle = muted;
-      ctx.font = "23px Arial";
-      ctx.fillText("Your experience matters. Share your review.", 600, footerY + 55);
-
-      // The Trust Nepal footer
-      ctx.fillStyle = green;
-      ctx.beginPath();
-      ctx.roundRect(42, height - 125, 1116, 83, 22);
-      ctx.fill();
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "bold 24px Arial";
-      ctx.fillText("THE TRUST NEPAL  " + String.fromCodePoint(0x2022) + "  SHARE YOUR EXPERIENCE", 600, height - 83);
-
+      const category = categories.find((item) => item.id === qrCompany.category_id);
+      const blob = await createQrPosterBlob(qrDataUrl, qrCompany.name, category?.slug || category?.name || "");
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = `${qrCompany.slug}-the-trust-nepal-qr-poster.png`;
-      link.href = canvas.toDataURL("image/png");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      link.href = url;
+      link.download = qrCompany.slug + "-the-trust-nepal-qr-poster.png";
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to download QR poster."); }
+  }
+
+  async function shareCompanyQr() {
+    if (!qrDataUrl || !qrCompany) return;
+    try {
+      const category = categories.find((item) => item.id === qrCompany.category_id);
+      const blob = await createQrPosterBlob(qrDataUrl, qrCompany.name, category?.slug || category?.name || "");
+      const file = new File([blob], qrCompany.slug + "-the-trust-nepal-qr-poster.png", { type: "image/png" });
+      if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: qrCompany.name + " - The Trust Nepal QR", text: "Scan to visit and review " + qrCompany.name, files: [file] });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url; link.download = qrCompany.slug + "-the-trust-nepal-qr-poster.png";
+        document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+        setMessage("QR poster downloaded. You can now share it from your device.");
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to download QR poster.");
+      if (!(err instanceof Error && err.name === "AbortError")) setError(err instanceof Error ? err.message : "Unable to share QR poster.");
     }
   }
 
@@ -4095,12 +3964,10 @@ export default function AdminPage() {
                             <p className="mt-2 max-w-56 break-all text-xs text-gray-500">
                               https://thetrustnepal.com/business/{company.slug}
                             </p>
-                            <button
-                              onClick={downloadCompanyQr}
-                              className="mt-3 rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800"
-                            >
-                              Download QR Poster (PNG)
-                            </button>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <button onClick={downloadCompanyQr} className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Download QR Poster (PNG)</button>
+                              <button onClick={shareCompanyQr} className="rounded-lg border border-green-700 px-4 py-2 text-sm font-semibold text-green-800 hover:bg-green-50">Share QR Poster</button>
+                            </div>
                           </div>
                         )}
                       </div>
