@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import QRCode from "qrcode";
 import { supabase } from "../../lib/supabase";
 import { createReviewShareImage, type CustomerReview } from "../../lib/review-share-image";
+import { createQrPosterBlob } from "../../lib/qr-poster";
 import BusinessBranchManager from "./branch-manager";
 import BusinessAnalytics from "./analytics";
 import BusinessTeamManager from "./team-manager";
@@ -107,6 +109,9 @@ export default function BusinessDashboardPage() {
   const [selectionMessage, setSelectionMessage] = useState("");
   const [shareLoading, setShareLoading] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrMessage, setQrMessage] = useState("");
 
   const [activeTab, setActiveTab] = useState<
     "Customer Reviews" | "Review Replies" | "Branch Management" | "Business Analytics" | "Team Management"
@@ -722,6 +727,38 @@ export default function BusinessDashboardPage() {
     );
   }
 
+  async function generateSelectedBusinessQr() {
+    if (!selectedBusiness) return;
+    setQrLoading(true); setQrMessage("");
+    try {
+      const url = "https://thetrustnepal.com/business/" + encodeURIComponent(selectedBusiness.slug);
+      const data = await QRCode.toDataURL(url, { width: 700, margin: 3, errorCorrectionLevel: "H", color: { dark: "#000000", light: "#FFFFFF" } });
+      setQrDataUrl(data);
+    } catch (err) { setQrMessage(err instanceof Error ? err.message : "Unable to generate QR code."); }
+    finally { setQrLoading(false); }
+  }
+
+  async function downloadSelectedBusinessQr() {
+    if (!selectedBusiness || !qrDataUrl) return;
+    try {
+      const blob = await createQrPosterBlob(qrDataUrl, selectedBusiness.name, "business");
+      const url = URL.createObjectURL(blob); const link = document.createElement("a");
+      link.href = url; link.download = selectedBusiness.slug + "-the-trust-nepal-qr-poster.png";
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    } catch (err) { setQrMessage(err instanceof Error ? err.message : "Unable to download QR poster."); }
+  }
+
+  async function shareSelectedBusinessQr() {
+    if (!selectedBusiness || !qrDataUrl) return;
+    try {
+      const blob = await createQrPosterBlob(qrDataUrl, selectedBusiness.name, "business");
+      const file = new File([blob], selectedBusiness.slug + "-the-trust-nepal-qr-poster.png", { type: "image/png" });
+      if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: selectedBusiness.name + " - The Trust Nepal QR", text: "Scan to visit and review " + selectedBusiness.name, files: [file] });
+      } else { await downloadSelectedBusinessQr(); setQrMessage("QR poster downloaded. You can share it from your device."); }
+    } catch (err) { if (!(err instanceof Error && err.name === "AbortError")) setQrMessage(err instanceof Error ? err.message : "Unable to share QR poster."); }
+  }
+
   async function logout() {
     await supabase.auth.signOut();
     router.replace("/auth");
@@ -849,6 +886,16 @@ export default function BusinessDashboardPage() {
                     </span>
                   </div>
                 </section>
+
+                {selectedMembership.role !== "review_responder" && (
+                  <section className="mt-6 rounded-xl border border-green-100 bg-white p-6 shadow-sm">
+                    <h3 className="text-lg font-bold text-gray-900">Business QR Poster</h3>
+                    <p className="mt-1 text-sm text-gray-600">Generate, download or share the QR poster for this selected business.</p>
+                    <button type="button" onClick={generateSelectedBusinessQr} disabled={qrLoading} className="mt-4 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{qrLoading ? "Generating..." : "Generate QR"}</button>
+                    {qrDataUrl && <div className="mt-4"><img src={qrDataUrl} alt={"QR code for " + selectedBusiness.name} className="h-48 w-48 rounded border border-gray-200 p-2" /><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={downloadSelectedBusinessQr} className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white">Download QR Poster</button><button type="button" onClick={shareSelectedBusinessQr} className="rounded-lg border border-green-700 px-4 py-2 text-sm font-semibold text-green-800">Share QR Poster</button></div></div>}
+                    {qrMessage && <p role="status" className="mt-3 text-sm text-green-800">{qrMessage}</p>}
+                  </section>
+                )}
 
                 <section className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   <div className="rounded-xl border bg-white p-6 shadow-sm">
