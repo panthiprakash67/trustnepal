@@ -10,6 +10,7 @@ import { supabase } from "../../lib/supabase";
 import BusinessRequestsPanel from "./business-requests-panel";
 import BusinessRepliesPanel from "./business-replies-panel";
 import BranchLocationFields from "../../components/business/BranchLocationFields";
+import { createReviewShareImage, type CustomerReview } from "../../lib/review-share-image";
 
 
 function extractGoogleMapsCoordinates(url: string): { latitude: number; longitude: number } | null {
@@ -207,6 +208,10 @@ export default function AdminPage() {
   const [reviewReasons, setReviewReasons] = useState<Record<number, string>>({});
   const [reviewLoading, setReviewLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [reviewShareBusinessId, setReviewShareBusinessId] = useState("");
+  const [selectedApprovedReviewIds, setSelectedApprovedReviewIds] = useState<number[]>([]);
+  const [reviewShareLoading, setReviewShareLoading] = useState(false);
+  const [reviewShareMessage, setReviewShareMessage] = useState("");
 
   const [activeTab, setActiveTab] = useState("companies");
   const [mainTab, setMainTab] = useState("overview");
@@ -2100,6 +2105,108 @@ export default function AdminPage() {
           )
         : reviews.filter((review) => review.status === reviewFilter);
 
+  const displayedReviews = reviewFilter === "approved"
+    ? filteredReviews.filter((review) => reviewShareBusinessId !== "" && review.business_id === Number(reviewShareBusinessId))
+    : filteredReviews;
+
+  const selectedApprovedReviews = reviews.filter((review) =>
+    review.status === "approved" &&
+    review.business_id === Number(reviewShareBusinessId) &&
+    selectedApprovedReviewIds.includes(review.id)
+  );
+
+  function toggleApprovedReviewSelection(reviewId: number) {
+    setReviewShareMessage("");
+    setSelectedApprovedReviewIds((current) => {
+      if (current.includes(reviewId)) return current.filter((id) => id !== reviewId);
+      if (current.length >= 5) {
+        setReviewShareMessage("You can select a maximum of 5 approved reviews.");
+        return current;
+      }
+      return [...current, reviewId];
+    });
+  }
+
+  async function createAdminReviewImage() {
+    const business = businesses.find((item) => item.id === Number(reviewShareBusinessId));
+    if (!business || selectedApprovedReviews.length === 0) throw new Error("Select a company and at least one approved review.");
+    const ids = [...new Set(selectedApprovedReviews.map((item) => item.user_id))];
+    const result = ids.length
+      ? await supabase.from("public_profiles").select("user_id, full_name").in("user_id", ids)
+      : { data: [], error: null };
+    if (result.error) throw result.error;
+    const profiles = new Map((result.data ?? []).map((profile) => [profile.user_id, profile.full_name]));
+    const mapped: CustomerReview[] = selectedApprovedReviews.map((review) => ({
+      id: review.id,
+      user_id: review.user_id,
+      business_id: review.business_id,
+      branch_id: review.branch_id,
+      rating: Number(review.rating),
+      title: review.title,
+      review_text: review.review_text,
+      created_at: review.created_at,
+      customer_name: profiles.get(review.user_id) || "The Trust Nepal Customer",
+      branch_name: review.branch_id ? review.business_branches?.branch_name || "Business Branch" : "Overall Business Review",
+    }));
+    return { business, blob: await createReviewShareImage(business.name, business.location, mapped) };
+  }
+
+  async function downloadAdminReviewImage() {
+    setReviewShareLoading(true);
+    setReviewShareMessage("");
+    try {
+      const { blob } = await createAdminReviewImage();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "the-trust-nepal-customer-reviews.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setReviewShareMessage("Selected approved review image downloaded.");
+    } catch (err) {
+      setReviewShareMessage(err instanceof Error ? err.message : "Unable to create review image.");
+    } finally {
+      setReviewShareLoading(false);
+    }
+  }
+
+  async function shareAdminReviewImage() {
+    setReviewShareLoading(true);
+    setReviewShareMessage("");
+    try {
+      const { business, blob } = await createAdminReviewImage();
+      const file = new File([blob], "the-trust-nepal-customer-reviews.png", { type: "image/png" });
+      const url = "https://thetrustnepal.com/business/" + business.slug + "#reviews";
+      if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: business.name + " - The Trust Nepal Reviews", text: "Customer reviews shared from The Trust Nepal. " + url, files: [file] });
+        setReviewShareMessage("Share window opened successfully.");
+      } else {
+        const linkUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = linkUrl;
+        link.download = "the-trust-nepal-customer-reviews.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(linkUrl);
+        setReviewShareMessage("Image downloaded. You can upload it to your social platforms.");
+      }
+    } catch (err) {
+      setReviewShareMessage(err instanceof Error && err.name === "AbortError" ? "Sharing was cancelled." : err instanceof Error ? err.message : "Unable to share reviews.");
+    } finally {
+      setReviewShareLoading(false);
+    }
+  }
+
+  function shareAdminBusinessOnFacebook() {
+    const business = businesses.find((item) => item.id === Number(reviewShareBusinessId));
+    if (!business) return;
+    const url = "https://thetrustnepal.com/business/" + business.slug + "#reviews";
+    window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url), "_blank", "noopener,noreferrer");
+  }
+
   const reviewCounts = {
     all: reviews.length,
     pending: reviews.filter((r) => r.status === "pending").length,
@@ -2870,7 +2977,7 @@ export default function AdminPage() {
                   ).map(([key, label]) => (
                     <button
                       key={key}
-                      onClick={() => setReviewFilter(key)}
+                      onClick={() => { setReviewFilter(key); setSelectedApprovedReviewIds([]); setReviewShareMessage(""); }}
                       className={`rounded-xl border p-4 text-left ${
                         reviewFilter === key
                           ? "border-green-700 bg-green-50"
@@ -2888,6 +2995,24 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              {reviewFilter === "approved" && (
+                <section className="rounded-xl border border-green-100 bg-green-50 p-5">
+                  <label htmlFor="review-share-business" className="mb-2 block text-sm font-semibold text-gray-800">Select one company to view its approved reviews</label>
+                  <select id="review-share-business" value={reviewShareBusinessId} onChange={(event) => { setReviewShareBusinessId(event.target.value); setSelectedApprovedReviewIds([]); setReviewShareMessage(""); }} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 sm:max-w-xl">
+                    <option value="">Choose a company</option>
+                    {businesses.map((business) => <option key={business.id} value={business.id}>{business.name}</option>)}
+                  </select>
+                  <p className="mt-2 text-xs text-gray-600">Choose up to 5 approved reviews from this company only. Reviews from other companies cannot be mixed.</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <span className="text-sm font-semibold text-green-900">Selected: {selectedApprovedReviewIds.length} / 5</span>
+                    <button type="button" onClick={downloadAdminReviewImage} disabled={!selectedApprovedReviews.length || reviewShareLoading} className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Download Image</button>
+                    <button type="button" onClick={shareAdminReviewImage} disabled={!selectedApprovedReviews.length || reviewShareLoading} className="rounded-lg border border-green-700 px-4 py-2 text-sm font-semibold text-green-800 disabled:opacity-50">Share Image</button>
+                    <button type="button" onClick={shareAdminBusinessOnFacebook} disabled={!reviewShareBusinessId} className="rounded-lg border border-blue-300 bg-white px-4 py-2 text-sm font-semibold text-blue-700 disabled:opacity-50">Share Profile on Facebook</button>
+                  </div>
+                  {reviewShareMessage && <p role="status" className="mt-3 text-sm text-green-800">{reviewShareMessage}</p>}
+                </section>
+              )}
+
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold text-gray-900">
@@ -2898,7 +3023,7 @@ export default function AdminPage() {
                         : `${reviewFilter.charAt(0).toUpperCase()}${reviewFilter.slice(1)} Reviews`}
                   </h3>
                   <span className="text-sm text-gray-500">
-                    {filteredReviews.length} found
+                    {displayedReviews.length} found
                   </span>
                 </div>
 
@@ -2906,12 +3031,12 @@ export default function AdminPage() {
                   <div className="rounded-xl bg-white p-8 text-center text-gray-500">
                     Loading reviews...
                   </div>
-                ) : filteredReviews.length === 0 ? (
+                ) : displayedReviews.length === 0 ? (
                   <div className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">
                     No reviews found in this section.
                   </div>
                 ) : (
-                  filteredReviews.map((review) => (
+                  displayedReviews.map((review) => (
                     <article
                       key={review.id}
                       className="rounded-xl bg-white p-5 shadow-sm"
@@ -2949,6 +3074,13 @@ export default function AdminPage() {
                           </span>
                         </div>
                       </div>
+
+                      {reviewFilter === "approved" && reviewShareBusinessId !== "" && (
+                        <label className="mt-4 flex items-center gap-2 text-sm font-semibold text-green-800">
+                          <input type="checkbox" checked={selectedApprovedReviewIds.includes(review.id)} onChange={() => toggleApprovedReviewSelection(review.id)} disabled={!selectedApprovedReviewIds.includes(review.id) && selectedApprovedReviewIds.length >= 5} className="h-4 w-4 rounded border-gray-300 text-green-700" />
+                          Select for branded share image
+                        </label>
+                      )}
 
                       <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-gray-700">
                         {review.review_text}
