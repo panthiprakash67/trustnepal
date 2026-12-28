@@ -2,13 +2,12 @@
 "use client";
 
 import { Suspense, useEffect, useState, useRef } from "react";
-import { useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { MessageSquare, ArrowLeft, MapPin, Reply, ArrowUpRight, UserRound, ChevronDown, ChevronUp, MoreVertical, BadgeCheck, Flag, ZoomIn, ZoomOut, RotateCcw, X } from "lucide-react";
 import { supabase } from "../../../lib/supabase";
 
-type Business = {
+export type Business = {
   id: number;
   name: string;
   slug: string;
@@ -272,7 +271,13 @@ function ReplyList({
   );
 }
 
-export default function BusinessProfilePage() {
+export default function BusinessProfilePage({
+  slug,
+  initialBusiness,
+}: {
+  slug: string;
+  initialBusiness: Business | null;
+}) {
   return (
     <Suspense
       fallback={
@@ -283,16 +288,23 @@ export default function BusinessProfilePage() {
         </main>
       }
     >
-      <BusinessProfileContent />
+      <BusinessProfileContent
+        slug={slug}
+        initialBusiness={initialBusiness}
+      />
     </Suspense>
   );
 }
 
-function BusinessProfileContent() {
-  const params = useParams<{ slug: string }>();
-  const slug = params.slug;
+function BusinessProfileContent({
+  slug,
+  initialBusiness,
+}: {
+  slug: string;
+  initialBusiness: Business | null;
+}) {
 
-  const [business, setBusiness] = useState<Business | null>(null);
+  const [business, setBusiness] = useState<Business | null>(initialBusiness);
   const [businessLocations, setBusinessLocations] = useState<BusinessLocation[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null);
   const [branchStats, setBranchStats] = useState<Record<number, { averageRating: number; totalReviews: number }>>({});
@@ -303,7 +315,7 @@ function BusinessProfileContent() {
   const [loadingMoreReviews, setLoadingMoreReviews] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState("");
   const [replies, setReplies] = useState<Reply[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialBusiness === null);
   const [error, setError] = useState("");
   const [lightboxImage, setLightboxImage] = useState<{ src: string; alt: string } | null>(null);
   const [lightboxZoom, setLightboxZoom] = useState(1);
@@ -874,12 +886,16 @@ setContactInfoHeight(height);
   }
   useEffect(() => {
     async function loadBusiness() {
-      setLoading(true);
+      if (!initialBusiness) setLoading(true);
       setError("");
 
       try {
-        const { data: businessData, error: businessError } =
-          await supabase
+                // 1. Use server-provided business data when available.
+        // Keep the client fetch as a fallback.
+        let businessData: Business | null = initialBusiness;
+
+        if (!businessData) {
+          const { data, error: businessError } = await supabase
             .from("businesses")
             .select(
               "id, name, slug, category_id, description, location, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, logo_url, cover_image_url, is_verified, is_multi_branch, latitude, longitude, google_maps_url"
@@ -887,7 +903,12 @@ setContactInfoHeight(height);
             .eq("slug", slug)
             .maybeSingle();
 
-        if (businessError) throw businessError;
+          if (businessError) throw businessError;
+
+          businessData = data
+            ? ({ ...data, categoryName: "Other" } as Business)
+            : null;
+        }
 
         if (!businessData) {
           setBusiness(null);
@@ -895,64 +916,122 @@ setContactInfoHeight(height);
           return;
         }
 
-        const [
-          categoryResult,
-          locationResult,
-          branchReviewResult,
-        ] = await Promise.all([
-          supabase
-            .from("categories")
-            .select("name")
-            .eq("id", businessData.category_id)
-            .maybeSingle(),
-          (supabase as any)
-            .from("business_branches")
-            .select("id, branch_name, province, district, municipality, address, google_maps_url, latitude, longitude, phone, email")
-            .eq("business_id", businessData.id)
-            .eq("is_active", true)
-            .order("created_at", { ascending: true }),
-          supabase
-            .from("reviews")
-            .select("branch_id, rating")
-            .eq("business_id", businessData.id)
-            .eq("status", "approved")
-            .not("branch_id", "is", null),
-          loadReviews(businessData.id),
-        ]);
+        const loadedBusiness = businessData;
+// 2. Display the main business profile immediately.
+        setBusiness(loadedBusiness);
 
-        if (locationResult.error) throw locationResult.error;
-        if (branchReviewResult.error) throw branchReviewResult.error;
+        setBusinessLocations([]);
+        setBranchStats({});
 
-        setBusiness({
-          ...businessData,
-          categoryName: categoryResult.data?.name ?? "Other",
-        });
-        setBusinessLocations(locationResult.data ?? []);
+        // Do not make the main profile wait for optional data.
+        setLoading(false);
 
-        const calculatedBranchStats: Record<number, { averageRating: number; totalReviews: number }> = {};
+        // 3. Load category independently.
+        const loadCategory = async () => {
+          try {
+            const { data, error } = await supabase
+              .from("categories")
+              .select("name")
+              .eq("id", loadedBusiness.category_id)
+              .maybeSingle();
 
-        (branchReviewResult.data ?? []).forEach((review) => {
-          if (review.branch_id === null) return;
+            if (error) throw error;
 
-          if (!calculatedBranchStats[review.branch_id]) {
-            calculatedBranchStats[review.branch_id] = {
-              averageRating: 0,
-              totalReviews: 0,
-            };
+            setBusiness((current) =>
+              current
+                ? {
+                    ...current,
+                    categoryName: data?.name ?? "Other",
+                  }
+                : current
+            );
+          } catch (err) {
+            console.error("Business category loading failed:", err);
           }
+        };
 
-          calculatedBranchStats[review.branch_id].averageRating += review.rating;
-          calculatedBranchStats[review.branch_id].totalReviews += 1;
-        });
+        // 4. Load active branch locations independently.
+        const loadLocations = async () => {
+          try {
+            const { data, error } = await (supabase as any)
+              .from("business_branches")
+              .select(
+                "id, branch_name, province, district, municipality, address, google_maps_url, latitude, longitude, phone, email"
+              )
+              .eq("business_id", loadedBusiness.id)
+              .eq("is_active", true)
+              .order("created_at", { ascending: true });
 
-        Object.keys(calculatedBranchStats).forEach((branchId) => {
-          const stats = calculatedBranchStats[Number(branchId)];
-          stats.averageRating = Number(
-            (stats.averageRating / stats.totalReviews).toFixed(1)
-          );
-        });
+            if (error) throw error;
 
-        setBranchStats(calculatedBranchStats);
+            setBusinessLocations(data ?? []);
+          } catch (err) {
+            console.error("Business locations loading failed:", err);
+          }
+        };
+
+        // 5. Calculate branch statistics independently.
+        const loadBranchStats = async () => {
+          try {
+            const { data, error } = await supabase
+              .from("reviews")
+              .select("branch_id, rating")
+              .eq("business_id", loadedBusiness.id)
+              .eq("status", "approved")
+              .not("branch_id", "is", null);
+
+            if (error) throw error;
+
+            const calculatedBranchStats: Record<
+              number,
+              { averageRating: number; totalReviews: number }
+            > = {};
+
+            (data ?? []).forEach((review) => {
+              if (review.branch_id === null) return;
+
+              if (!calculatedBranchStats[review.branch_id]) {
+                calculatedBranchStats[review.branch_id] = {
+                  averageRating: 0,
+                  totalReviews: 0,
+                };
+              }
+
+              calculatedBranchStats[review.branch_id].averageRating +=
+                review.rating;
+
+              calculatedBranchStats[review.branch_id].totalReviews += 1;
+            });
+
+            Object.keys(calculatedBranchStats).forEach((branchId) => {
+              const stats = calculatedBranchStats[Number(branchId)];
+
+              stats.averageRating = Number(
+                (stats.averageRating / stats.totalReviews).toFixed(1)
+              );
+            });
+
+            setBranchStats(calculatedBranchStats);
+          } catch (err) {
+            console.error("Branch review statistics loading failed:", err);
+          }
+        };
+
+        // 6. Load Trust Nepal reviews and replies independently.
+        const loadPublicReviews = async () => {
+          try {
+            await loadReviews(loadedBusiness.id);
+          } catch (err) {
+            console.error("Business reviews loading failed:", err);
+          }
+        };
+
+        await Promise.all([
+          loadCategory(),
+          loadLocations(),
+          loadBranchStats(),
+          loadPublicReviews(),
+        ]);
       } catch (err) {
         setError(
           err instanceof Error
@@ -967,7 +1046,7 @@ setContactInfoHeight(height);
     if (slug) {
       loadBusiness();
     }
-  }, [slug]);
+  }, [slug, initialBusiness]);
 
   async function handleReviewSubmit(
     e: React.FormEvent<HTMLFormElement>

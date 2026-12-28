@@ -1,9 +1,9 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@supabase/supabase-js";
-import BusinessProfileClient from "./business-profile-client";
+import BusinessProfileClient, { type Business } from "./business-profile-client";
 
 export const instant = false;
 
@@ -55,7 +55,7 @@ async function getBusinessMetadataData(slug: string) {
 
     const { data: business, error } = await supabase
       .from("businesses")
-      .select("name, slug, category_id, description, location")
+      .select("id, name, slug, is_multi_branch, category_id, description, location, google_maps_url, latitude, longitude, website, facebook_url, instagram_url, tiktok_url, youtube_url, email, phone, author, publisher, genre, language, publication_year, isbn, director, cast_members, release_year, duration, production_company, image_url, logo_url, cover_image_url, is_verified")
       .eq("slug", slug)
       .maybeSingle();
 
@@ -167,14 +167,22 @@ async function DynamicMarker() {
   );
 }
 
-export default function BusinessProfilePage() {
+export default async function BusinessProfilePage({
+  params,
+}: PageProps) {
+  const { slug } = await params;
+  const result = await getBusinessMetadataData(slug);
+
+  const initialBusiness = result.business as Business | null;
+
   return (
     <>
-      <Suspense fallback={null}>
-        <BusinessProfileClient />
-      </Suspense>
+      <BusinessProfileClient
+        key={slug}
+        slug={slug}
+        initialBusiness={initialBusiness}
+      />
       <DynamicMarker />
     </>
   );
 }
-
