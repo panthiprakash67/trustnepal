@@ -10,6 +10,8 @@ import { supabase } from "../../lib/supabase";
 import BusinessRequestsPanel from "./business-requests-panel";
 import BusinessRepliesPanel from "./business-replies-panel";
 import BranchLocationFields from "../../components/business/BranchLocationFields";
+import { createReviewShareImage, type CustomerReview } from "../../lib/review-share-image";
+import { createQrPosterBlob } from "../../lib/qr-poster";
 
 
 function extractGoogleMapsCoordinates(url: string): { latitude: number; longitude: number } | null {
@@ -207,6 +209,10 @@ export default function AdminPage() {
   const [reviewReasons, setReviewReasons] = useState<Record<number, string>>({});
   const [reviewLoading, setReviewLoading] = useState(false);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [reviewShareBusinessId, setReviewShareBusinessId] = useState("");
+  const [selectedApprovedReviewIds, setSelectedApprovedReviewIds] = useState<number[]>([]);
+  const [reviewShareLoading, setReviewShareLoading] = useState(false);
+  const [reviewShareMessage, setReviewShareMessage] = useState("");
 
   const [activeTab, setActiveTab] = useState("companies");
   const [mainTab, setMainTab] = useState("overview");
@@ -1108,166 +1114,34 @@ export default function AdminPage() {
 
   async function downloadCompanyQr() {
     if (!qrDataUrl || !qrCompany) return;
-
     try {
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-
-      if (!ctx) {
-        throw new Error("Unable to create QR poster.");
-      }
-
-      const width = 1200;
-      const height = 1800;
-
-      canvas.width = width;
-      canvas.height = height;
-
-      const green = "#087A45";
-      const dark = "#17251D";
-      const muted = "#52635A";
-
-      ctx.fillStyle = "#F5F9F6";
-      ctx.fillRect(0, 0, width, height);
-
-      // The Trust Nepal header
-      ctx.fillStyle = "#FFFFFF";
-      ctx.beginPath();
-      ctx.roundRect(42, 42, 1116, 273, 32);
-      ctx.fill();
-
-      ctx.fillStyle = green;
-      ctx.fillRect(42, 42, 1116, 23);
-
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      ctx.fillStyle = green;
-      ctx.font = "bold 82px Arial";
-      ctx.fillText("The Trust Nepal", 600, 125);
-
-      ctx.fillStyle = muted;
-      ctx.font = "31px Arial";
-      ctx.fillText("Nepal's Trusted Review Platform.", 600, 205);
-
-      ctx.fillStyle = dark;
-      ctx.font = "bold 23px Arial";
-      ctx.fillText("REAL EXPERIENCES. TRUSTED DECISIONS.", 600, 270);
-
-      // Scan heading
-      ctx.fillStyle = green;
-      ctx.font = "bold 34px Arial";
-      ctx.fillText("SCAN TO REVIEW", 600, 365);
-
-      // Company name with automatic wrapping
-      const companyName = qrCompany.name || "Company";
-      const companyFont = "bold 40px Arial";
-      ctx.font = companyFont;
-
-      const words = companyName.split(/\s+/);
-      const lines = [];
-      let currentLine = "";
-
-      for (const word of words) {
-        const testLine = currentLine ? currentLine + " " + word : word;
-
-        if (ctx.measureText(testLine).width <= 1080) {
-          currentLine = testLine;
-        } else {
-          if (currentLine) lines.push(currentLine);
-          currentLine = word;
-        }
-      }
-
-      if (currentLine) lines.push(currentLine);
-
-      let companyY = 435;
-      ctx.fillStyle = dark;
-      ctx.font = companyFont;
-
-      for (const line of lines) {
-        ctx.fillText(line, 600, companyY);
-        companyY += 54;
-      }
-
-      // Load the original QR image without changing its destination
-      const qrImage = new Image();
-
-      await new Promise((resolve, reject) => {
-        qrImage.onload = resolve;
-        qrImage.onerror = () => reject(new Error("Unable to load QR image."));
-        qrImage.src = qrDataUrl;
-      });
-
-      // Large QR with a clear white quiet zone
-      const qrSize = 820;
-      const panelTop = companyY + 20;
-      const panelBottom = panelTop + qrSize + 52;
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.strokeStyle = "#DCE8E0";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(145, panelTop, 910, qrSize + 52, 30);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.imageSmoothingEnabled = false;
-      ctx.drawImage(qrImage, 190, panelTop + 26, qrSize, qrSize);
-      ctx.imageSmoothingEnabled = true;
-
-      // Poster message
-      const footerY = panelBottom + 38;
-
-      ctx.fillStyle = dark;
-      ctx.font = "bold 28px Arial";
-      const qrCategory = categories.find(
-        (category) => category.id === qrCompany.category_id
-      );
-      const categoryKey = (qrCategory?.slug || qrCategory?.name || "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-
-      const reviewTargetByCategory: Record<string, string> = {
-        books: "book",
-        movies: "movie",
-        products: "product",
-        restaurants: "restaurant",
-        hotels: "hotel",
-        finance: "financial service provider",
-        education: "educational institution",
-        health: "healthcare provider",
-        "internet-broadband": "internet service provider",
-        services: "service provider",
-      };
-
-      const reviewTarget = reviewTargetByCategory[categoryKey] ?? "business";
-
-      ctx.fillText(`Scan to visit and review this ${reviewTarget}`, 600, footerY);
-
-      ctx.fillStyle = muted;
-      ctx.font = "23px Arial";
-      ctx.fillText("Your experience matters. Share your review.", 600, footerY + 55);
-
-      // The Trust Nepal footer
-      ctx.fillStyle = green;
-      ctx.beginPath();
-      ctx.roundRect(42, height - 125, 1116, 83, 22);
-      ctx.fill();
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "bold 24px Arial";
-      ctx.fillText("THE TRUST NEPAL  " + String.fromCodePoint(0x2022) + "  SHARE YOUR EXPERIENCE", 600, height - 83);
-
+      const category = categories.find((item) => item.id === qrCompany.category_id);
+      const blob = await createQrPosterBlob(qrDataUrl, qrCompany.name, category?.slug || category?.name || "");
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = `${qrCompany.slug}-the-trust-nepal-qr-poster.png`;
-      link.href = canvas.toDataURL("image/png");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      link.href = url;
+      link.download = qrCompany.slug + "-the-trust-nepal-qr-poster.png";
+      document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+    } catch (err) { setError(err instanceof Error ? err.message : "Unable to download QR poster."); }
+  }
+
+  async function shareCompanyQr() {
+    if (!qrDataUrl || !qrCompany) return;
+    try {
+      const category = categories.find((item) => item.id === qrCompany.category_id);
+      const blob = await createQrPosterBlob(qrDataUrl, qrCompany.name, category?.slug || category?.name || "");
+      const file = new File([blob], qrCompany.slug + "-the-trust-nepal-qr-poster.png", { type: "image/png" });
+      if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: qrCompany.name + " - The Trust Nepal QR", text: "Scan to visit and review " + qrCompany.name, files: [file] });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url; link.download = qrCompany.slug + "-the-trust-nepal-qr-poster.png";
+        document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+        setMessage("QR poster downloaded. You can now share it from your device.");
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to download QR poster.");
+      if (!(err instanceof Error && err.name === "AbortError")) setError(err instanceof Error ? err.message : "Unable to share QR poster.");
     }
   }
 
@@ -2100,6 +1974,108 @@ export default function AdminPage() {
           )
         : reviews.filter((review) => review.status === reviewFilter);
 
+  const displayedReviews = reviewFilter === "approved"
+    ? filteredReviews.filter((review) => reviewShareBusinessId !== "" && review.business_id === Number(reviewShareBusinessId))
+    : filteredReviews;
+
+  const selectedApprovedReviews = reviews.filter((review) =>
+    review.status === "approved" &&
+    review.business_id === Number(reviewShareBusinessId) &&
+    selectedApprovedReviewIds.includes(review.id)
+  );
+
+  function toggleApprovedReviewSelection(reviewId: number) {
+    setReviewShareMessage("");
+    setSelectedApprovedReviewIds((current) => {
+      if (current.includes(reviewId)) return current.filter((id) => id !== reviewId);
+      if (current.length >= 5) {
+        setReviewShareMessage("You can select a maximum of 5 approved reviews.");
+        return current;
+      }
+      return [...current, reviewId];
+    });
+  }
+
+  async function createAdminReviewImage() {
+    const business = businesses.find((item) => item.id === Number(reviewShareBusinessId));
+    if (!business || selectedApprovedReviews.length === 0) throw new Error("Select a company and at least one approved review.");
+    const ids = [...new Set(selectedApprovedReviews.map((item) => item.user_id))];
+    const result = ids.length
+      ? await supabase.from("public_profiles").select("user_id, full_name").in("user_id", ids)
+      : { data: [], error: null };
+    if (result.error) throw result.error;
+    const profiles = new Map((result.data ?? []).map((profile) => [profile.user_id, profile.full_name]));
+    const mapped: CustomerReview[] = selectedApprovedReviews.map((review) => ({
+      id: review.id,
+      user_id: review.user_id,
+      business_id: review.business_id,
+      branch_id: review.branch_id,
+      rating: Number(review.rating),
+      title: review.title,
+      review_text: review.review_text,
+      created_at: review.created_at,
+      customer_name: profiles.get(review.user_id) || "The Trust Nepal Customer",
+      branch_name: review.branch_id ? review.business_branches?.branch_name || "Business Branch" : "Overall Business Review",
+    }));
+    return { business, blob: await createReviewShareImage(business.name, business.location, mapped) };
+  }
+
+  async function downloadAdminReviewImage() {
+    setReviewShareLoading(true);
+    setReviewShareMessage("");
+    try {
+      const { blob } = await createAdminReviewImage();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "the-trust-nepal-customer-reviews.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setReviewShareMessage("Selected approved review image downloaded.");
+    } catch (err) {
+      setReviewShareMessage(err instanceof Error ? err.message : "Unable to create review image.");
+    } finally {
+      setReviewShareLoading(false);
+    }
+  }
+
+  async function shareAdminReviewImage() {
+    setReviewShareLoading(true);
+    setReviewShareMessage("");
+    try {
+      const { business, blob } = await createAdminReviewImage();
+      const file = new File([blob], "the-trust-nepal-customer-reviews.png", { type: "image/png" });
+      const url = "https://thetrustnepal.com/business/" + business.slug + "#reviews";
+      if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: business.name + " - The Trust Nepal Reviews", text: "Customer reviews shared from The Trust Nepal. " + url, files: [file] });
+        setReviewShareMessage("Share window opened successfully.");
+      } else {
+        const linkUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = linkUrl;
+        link.download = "the-trust-nepal-customer-reviews.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(linkUrl);
+        setReviewShareMessage("Image downloaded. You can upload it to your social platforms.");
+      }
+    } catch (err) {
+      setReviewShareMessage(err instanceof Error && err.name === "AbortError" ? "Sharing was cancelled." : err instanceof Error ? err.message : "Unable to share reviews.");
+    } finally {
+      setReviewShareLoading(false);
+    }
+  }
+
+  function shareAdminBusinessOnFacebook() {
+    const business = businesses.find((item) => item.id === Number(reviewShareBusinessId));
+    if (!business) return;
+    const url = "https://thetrustnepal.com/business/" + business.slug + "#reviews";
+    window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url), "_blank", "noopener,noreferrer");
+  }
+
   const reviewCounts = {
     all: reviews.length,
     pending: reviews.filter((r) => r.status === "pending").length,
@@ -2870,7 +2846,7 @@ export default function AdminPage() {
                   ).map(([key, label]) => (
                     <button
                       key={key}
-                      onClick={() => setReviewFilter(key)}
+                      onClick={() => { setReviewFilter(key); setSelectedApprovedReviewIds([]); setReviewShareMessage(""); }}
                       className={`rounded-xl border p-4 text-left ${
                         reviewFilter === key
                           ? "border-green-700 bg-green-50"
@@ -2888,6 +2864,24 @@ export default function AdminPage() {
                 </div>
               </div>
 
+              {reviewFilter === "approved" && (
+                <section className="rounded-xl border border-green-100 bg-green-50 p-5">
+                  <label htmlFor="review-share-business" className="mb-2 block text-sm font-semibold text-gray-800">Select one company to view its approved reviews</label>
+                  <select id="review-share-business" value={reviewShareBusinessId} onChange={(event) => { setReviewShareBusinessId(event.target.value); setSelectedApprovedReviewIds([]); setReviewShareMessage(""); }} className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 sm:max-w-xl">
+                    <option value="">Choose a company</option>
+                    {businesses.map((business) => <option key={business.id} value={business.id}>{business.name}</option>)}
+                  </select>
+                  <p className="mt-2 text-xs text-gray-600">Choose up to 5 approved reviews from this company only. Reviews from other companies cannot be mixed.</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <span className="text-sm font-semibold text-green-900">Selected: {selectedApprovedReviewIds.length} / 5</span>
+                    <button type="button" onClick={downloadAdminReviewImage} disabled={!selectedApprovedReviews.length || reviewShareLoading} className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Download Image</button>
+                    <button type="button" onClick={shareAdminReviewImage} disabled={!selectedApprovedReviews.length || reviewShareLoading} className="rounded-lg border border-green-700 px-4 py-2 text-sm font-semibold text-green-800 disabled:opacity-50">Share Image</button>
+                    <button type="button" onClick={shareAdminBusinessOnFacebook} disabled={!reviewShareBusinessId} className="rounded-lg border border-blue-300 bg-white px-4 py-2 text-sm font-semibold text-blue-700 disabled:opacity-50">Share Profile on Facebook</button>
+                  </div>
+                  {reviewShareMessage && <p role="status" className="mt-3 text-sm text-green-800">{reviewShareMessage}</p>}
+                </section>
+              )}
+
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold text-gray-900">
@@ -2898,7 +2892,7 @@ export default function AdminPage() {
                         : `${reviewFilter.charAt(0).toUpperCase()}${reviewFilter.slice(1)} Reviews`}
                   </h3>
                   <span className="text-sm text-gray-500">
-                    {filteredReviews.length} found
+                    {displayedReviews.length} found
                   </span>
                 </div>
 
@@ -2906,12 +2900,12 @@ export default function AdminPage() {
                   <div className="rounded-xl bg-white p-8 text-center text-gray-500">
                     Loading reviews...
                   </div>
-                ) : filteredReviews.length === 0 ? (
+                ) : displayedReviews.length === 0 ? (
                   <div className="rounded-xl bg-white p-8 text-center text-gray-500 shadow-sm">
                     No reviews found in this section.
                   </div>
                 ) : (
-                  filteredReviews.map((review) => (
+                  displayedReviews.map((review) => (
                     <article
                       key={review.id}
                       className="rounded-xl bg-white p-5 shadow-sm"
@@ -2949,6 +2943,13 @@ export default function AdminPage() {
                           </span>
                         </div>
                       </div>
+
+                      {reviewFilter === "approved" && reviewShareBusinessId !== "" && (
+                        <label className="mt-4 flex items-center gap-2 text-sm font-semibold text-green-800">
+                          <input type="checkbox" checked={selectedApprovedReviewIds.includes(review.id)} onChange={() => toggleApprovedReviewSelection(review.id)} disabled={!selectedApprovedReviewIds.includes(review.id) && selectedApprovedReviewIds.length >= 5} className="h-4 w-4 rounded border-gray-300 text-green-700" />
+                          Select for branded share image
+                        </label>
+                      )}
 
                       <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-gray-700">
                         {review.review_text}
@@ -3963,12 +3964,10 @@ export default function AdminPage() {
                             <p className="mt-2 max-w-56 break-all text-xs text-gray-500">
                               https://thetrustnepal.com/business/{company.slug}
                             </p>
-                            <button
-                              onClick={downloadCompanyQr}
-                              className="mt-3 rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800"
-                            >
-                              Download QR Poster (PNG)
-                            </button>
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <button onClick={downloadCompanyQr} className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Download QR Poster (PNG)</button>
+                              <button onClick={shareCompanyQr} className="rounded-lg border border-green-700 px-4 py-2 text-sm font-semibold text-green-800 hover:bg-green-50">Share QR Poster</button>
+                            </div>
                           </div>
                         )}
                       </div>
