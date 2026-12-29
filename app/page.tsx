@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HomeClient from "./components/home-client";
+import ContentCopyrightNotice from "./components/content-copyright-notice";
 import { getHomePageData } from "../lib/home-page-data";
 
 export const metadata: Metadata = {
@@ -14,5 +15,10 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const initialData = await getHomePageData();
 
-  return <HomeClient initialData={initialData} />;
+  return (
+    <>
+      <HomeClient initialData={initialData} />
+      <ContentCopyrightNotice />
+    </>
+  );
 }
