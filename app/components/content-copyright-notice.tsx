@@ -52,7 +52,7 @@ export default function ContentCopyrightNotice() {
           </h2>
         </div>
 
-        <div className="mt-5 space-y-4 text-sm leading-7 text-gray-700 sm:text-base">
+        <div className="mt-5 space-y-4 text-justify text-sm leading-7 text-gray-700 sm:text-base">
           <p>
             The Trust Nepal एक स्वतन्त्र Business Discovery &amp; Customer
             Review Platform हो। हाम्रो प्लेटफर्ममा सूचीबद्ध व्यवसायहरूको
