@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { createClient } from "@supabase/supabase-js";
@@ -39,10 +38,6 @@ export async function generateStaticParams() {
 }
 
 async function getBusinessMetadataData(slug: string) {
-  "use cache";
-
-  cacheLife("hours");
-
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
