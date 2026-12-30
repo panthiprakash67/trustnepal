@@ -114,7 +114,7 @@ const translations = {
     joinToday: "Join The Trust Nepal Today",
     about: "About",
     aboutDescription:
-      "The Trust Nepal is a platform designed to bring Nepal's consumers together. Our vision is to make honest reviews and transparent ratings accessible to everyone in Nepal.",
+      "The Trust Nepal is a trusted platform designed to connect Nepal's consumers with businesses, products and services through honest reviews, transparent ratings and reliable information. Our vision is to make it easier for everyone in Nepal to discover businesses, explore products and services, compare ratings and make informed decisions. We believe in the power of genuine customer experiences. By sharing reviews, ratings and feedback, consumers can help others make better choices while businesses can build trust, improve their services and strengthen their relationships with customers. The Trust Nepal aims to create a transparent and reliable review ecosystem where people can discover, compare and share experiences across different industries in Nepal.",
     discoverRate: "Discover. Rate. Review. Trust.",
     aboutTagline:
       "A better Nepal starts with informed decisions and honest experiences.",
@@ -175,7 +175,7 @@ const translations = {
     exploreTrust: "The Trust Nepal हेर्नुहोस्",
     joinToday: "आजै The Trust Nepal मा सामेल हुनुहोस्",
     about: "हाम्रोबारे",
-    aboutDescription: "The Trust Nepal नेपाली उपभोक्ताहरूलाई जोड्ने उद्देश्यले बनाइएको मञ्च हो। हाम्रो लक्ष्य नेपालका सबै मानिसलाई वास्तविक समीक्षा र पारदर्शी रेटिङ उपलब्ध गराउनु हो।",
+    aboutDescription: "The Trust Nepal नेपालको उपभोक्ताहरूलाई व्यवसाय, उत्पादन तथा सेवाहरूसँग जोड्ने विश्वसनीय मञ्च हो, जहाँ वास्तविक समीक्षा, पारदर्शी रेटिङ र भरपर्दो जानकारी उपलब्ध हुन्छ। हाम्रो उद्देश्य नेपालका सबै मानिसलाई व्यवसाय तथा उत्पादन र सेवाहरू पत्ता लगाउन, ग्राहकका अनुभव पढ्न, रेटिङ तुलना गर्न र सही निर्णय लिन सहज बनाउनु हो। हामी वास्तविक ग्राहक अनुभवको महत्वमा विश्वास गर्छौँ। समीक्षा, रेटिङ र सुझाव साझा गरेर उपभोक्ताहरूले अरूलाई राम्रो निर्णय लिन सहयोग गर्न सक्छन् भने व्यवसायहरूले ग्राहकको विश्वास जित्न, सेवा सुधार गर्न र सम्बन्ध बलियो बनाउन सक्छन्। The Trust Nepal नेपालका विभिन्न क्षेत्रका व्यवसाय, उत्पादन र सेवाबारे अनुभव खोज्न, तुलना गर्न र साझा गर्न सकिने पारदर्शी तथा भरपर्दो समीक्षा प्रणाली निर्माण गर्ने लक्ष्य राख्छ।",
     discoverRate: "खोज्नुहोस्। मूल्याङ्कन गर्नुहोस्। समीक्षा गर्नुहोस्। विश्वास गर्नुहोस्।",
     aboutTagline: "जानकारीमा आधारित निर्णय र वास्तविक अनुभवबाट राम्रो नेपाल निर्माण हुन्छ।",
     proudly: "नेपालका लागि गर्वका साथ निर्मित।",
@@ -1156,26 +1156,28 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
 
       {/* ABOUT */}
       <section id="about" className="mx-auto max-w-7xl px-5 py-16">
-        <div className="grid gap-10 md:grid-cols-2 md:items-center">
-          <div>
-            <h2 className="text-3xl font-black">
-              {t.about} <span className="text-green-700">The Trust Nepal</span>
-            </h2>
-            <p className="mt-5 leading-8 text-gray-600">
-              {t.aboutDescription}
-            </p>
-          </div>
+        <div className="rounded-3xl border border-green-100 bg-white p-6 shadow-sm md:p-10">
+          <div className="grid gap-8 md:grid-cols-[1.6fr_1fr] md:items-start">
+            <div>
+              <h2 className="text-3xl font-black tracking-tight text-gray-900">
+                {t.about} <span className="text-green-700">The Trust Nepal</span>
+              </h2>
+              <p className="mt-5 text-justify leading-8 text-gray-600">
+                {t.aboutDescription}
+              </p>
+            </div>
 
-          <div className="rounded-2xl bg-green-50 p-8">
-            <p className="text-lg font-bold text-green-900">
-              {t.discoverRate}
-            </p>
-            <p className="mt-3 text-sm leading-7 text-green-800">
-              {t.aboutTagline}
-            </p>
-            <p className="mt-5 text-sm font-extrabold text-green-900">
-              {String.fromCodePoint(0x1F1F3, 0x1F1F5)} {t.proudly}
-            </p>
+            <div className="border-t border-green-100 pt-7 md:border-l md:border-t-0 md:pl-8 md:pt-1">
+              <p className="text-lg font-bold leading-7 text-green-900">
+                {t.discoverRate}
+              </p>
+              <p className="mt-3 text-justify text-sm leading-7 text-green-800">
+                {t.aboutTagline}
+              </p>
+              <p className="mt-5 text-sm font-extrabold text-green-900">
+                {String.fromCodePoint(0x1F1F3, 0x1F1F5)} {t.proudly}
+              </p>
+            </div>
           </div>
         </div>
       </section>
