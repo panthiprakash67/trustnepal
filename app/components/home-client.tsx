@@ -85,6 +85,8 @@ const translations = {
     heroSecond: "Really Thinks.",
     heroDescription:
       "Discover honest reviews, compare ratings and share your experiences. Make smarter decisions with The Trust Nepal.",
+    seoIntroTitle: "Nepal's Trusted Platform for Reviews, Ratings and Comparisons",
+    seoIntroDescription: "The Trust Nepal helps people across Nepal discover businesses, products and services. Read customer reviews, compare ratings and share your experiences to make informed decisions.",
     searchPlaceholder: "Search businesses, products, hotels...",
     search: "Search",
     popular: "Popular searches:",
@@ -148,6 +150,8 @@ const translations = {
     heroFirst: "नेपालका कुरा",
     heroSecond: "वास्तवमै जान्नुहोस्।",
     heroDescription: "वास्तविक समीक्षा पढ्नुहोस्, रेटिङ तुलना गर्नुहोस् र आफ्ना अनुभव साझा गर्नुहोस्। The Trust Nepal मार्फत सही निर्णय लिनुहोस्।",
+    seoIntroTitle: "नेपालमा समीक्षा, रेटिङ र तुलना गर्ने विश्वसनीय मञ्च",
+    seoIntroDescription: "The Trust Nepal मार्फत नेपालभरिका व्यवसाय, उत्पादन र सेवाहरू पत्ता लगाउनुहोस्। ग्राहकका समीक्षा पढ्नुहोस्, रेटिङ तुलना गर्नुहोस् र सही निर्णय लिन आफ्ना अनुभव साझा गर्नुहोस्।",
     searchPlaceholder: "व्यवसाय, उत्पादन, होटल खोज्नुहोस्...",
     search: "खोज्नुहोस्",
     popular: "लोकप्रिय खोजी:",
@@ -736,6 +740,18 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
                 </button>
               )
             )}
+          </p>
+        </div>
+      </section>
+
+      {/* SEO INTRODUCTION */}
+      <section className="bg-white px-5 py-10 text-center md:py-12">
+        <div className="mx-auto max-w-4xl">
+          <h2 className="text-2xl font-black tracking-tight text-gray-900 md:text-3xl">
+            {t.seoIntroTitle}
+          </h2>
+          <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-gray-600">
+            {t.seoIntroDescription}
           </p>
         </div>
       </section>
