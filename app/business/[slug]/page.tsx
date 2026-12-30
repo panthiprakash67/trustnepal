@@ -123,6 +123,14 @@ export async function generateMetadata({
       ? `${rawDescription.slice(0, 157).trimEnd()}...`
       : rawDescription;
 
+  // Catalog entries use their own product, book, or movie image for social previews.
+  // Other business profiles prefer their cover image, then logo.
+  const categoryName = business.categoryName.toLowerCase();
+  const isCatalogCategory = ["products", "books", "movies"].includes(categoryName);
+  const socialImage = isCatalogCategory
+    ? business.image_url || business.cover_image_url || business.logo_url
+    : business.cover_image_url || business.logo_url || business.image_url;
+
   return {
     title,
     description,
@@ -140,11 +148,22 @@ export async function generateMetadata({
       siteName: "The Trust Nepal",
       title,
       description,
+      ...(socialImage
+        ? {
+            images: [
+              {
+                url: socialImage,
+                alt: business.name,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
-      card: "summary",
+      card: socialImage ? "summary_large_image" : "summary",
       title,
       description,
+      ...(socialImage ? { images: [socialImage] } : {}),
     },
   };
 }
