@@ -740,18 +740,6 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
         </div>
       </section>
 
-      {/* SEO INTRODUCTION */}
-      <section className="bg-white px-5 py-10 text-center md:py-12">
-        <div className="mx-auto max-w-4xl">
-          <h2 className="text-2xl font-black tracking-tight text-gray-900 md:text-3xl">
-            {t.seoIntroTitle}
-          </h2>
-          <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-gray-600">
-            {t.seoIntroDescription}
-          </p>
-        </div>
-      </section>
-
       {/* STATS */}
       <section className="border-b border-green-100 bg-[#f0f8f2]">
         <div className="mx-auto grid max-w-5xl grid-cols-2 gap-4 px-5 py-5 text-center md:grid-cols-4">
@@ -1168,7 +1156,7 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
 
       {/* ABOUT */}
       <section id="about" className="mx-auto max-w-7xl px-5 py-16">
-        <div className="grid gap-10 md:grid-cols-2 md:items-center">
+        <div className="grid gap-10 md:grid-cols-2 md:items-start">
           <div>
             <h2 className="text-3xl font-black">
               {t.about} <span className="text-green-700">The Trust Nepal</span>
