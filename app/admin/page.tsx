@@ -2047,7 +2047,7 @@ export default function AdminPage() {
     try {
       const { business, blob } = await createAdminReviewImage();
       const file = new File([blob], "the-trust-nepal-customer-reviews.png", { type: "image/png" });
-      const url = "https://thetrustnepal.com/business/" + business.slug + "#reviews";
+      const url = "https://thetrustnepal.com/business/" + business.slug;
       if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
         await navigator.share({ title: business.name + " - The Trust Nepal Reviews", text: "Customer reviews shared from The Trust Nepal. " + url, files: [file] });
         setReviewShareMessage("Share window opened successfully.");
