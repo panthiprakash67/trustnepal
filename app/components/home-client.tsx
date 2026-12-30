@@ -1156,26 +1156,28 @@ export default function Home({ initialData }: { initialData: HomePageData }) {
 
       {/* ABOUT */}
       <section id="about" className="mx-auto max-w-7xl px-5 py-16">
-        <div className="grid gap-10 md:grid-cols-2 md:items-start">
-          <div>
-            <h2 className="text-3xl font-black">
-              {t.about} <span className="text-green-700">The Trust Nepal</span>
-            </h2>
-            <p className="mt-5 leading-8 text-gray-600">
-              {t.aboutDescription}
-            </p>
-          </div>
+        <div className="rounded-3xl border border-green-100 bg-white p-6 shadow-sm md:p-10">
+          <div className="grid gap-8 md:grid-cols-[1.6fr_1fr] md:items-start">
+            <div>
+              <h2 className="text-3xl font-black tracking-tight text-gray-900">
+                {t.about} <span className="text-green-700">The Trust Nepal</span>
+              </h2>
+              <p className="mt-5 text-justify leading-8 text-gray-600">
+                {t.aboutDescription}
+              </p>
+            </div>
 
-          <div className="rounded-2xl bg-green-50 p-8">
-            <p className="text-lg font-bold text-green-900">
-              {t.discoverRate}
-            </p>
-            <p className="mt-3 text-sm leading-7 text-green-800">
-              {t.aboutTagline}
-            </p>
-            <p className="mt-5 text-sm font-extrabold text-green-900">
-              {String.fromCodePoint(0x1F1F3, 0x1F1F5)} {t.proudly}
-            </p>
+            <div className="border-t border-green-100 pt-7 md:border-l md:border-t-0 md:pl-8 md:pt-1">
+              <p className="text-lg font-bold leading-7 text-green-900">
+                {t.discoverRate}
+              </p>
+              <p className="mt-3 text-justify text-sm leading-7 text-green-800">
+                {t.aboutTagline}
+              </p>
+              <p className="mt-5 text-sm font-extrabold text-green-900">
+                {String.fromCodePoint(0x1F1F3, 0x1F1F5)} {t.proudly}
+              </p>
+            </div>
           </div>
         </div>
       </section>
